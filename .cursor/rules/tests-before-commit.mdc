@@ -1,0 +1,31 @@
+---
+description: Correr tests unitarios relevantes ANTES de git commit
+alwaysApply: true
+---
+
+# Tests antes de commit
+
+## Obligatorio
+
+Antes de `git commit` (y antes de pedir confirmación de commit al usuario):
+
+1. Identificar specs tocados o del mismo feature (`test/unit/*` relacionados con los archivos cambiados).
+2. Correrlos y **esperar verde**:
+ ```bash
+ npx jest test/unit/<spec-relevante>.spec.ts --no-coverage
+ ```
+3. Si el diff toca `src/` → también `npm run test:arch` (Fitness Function / CI). Rojo → no commitear.
+4. Si fallan → **arreglar**, no commitear en rojo.
+5. Incluir en el mensaje al usuario el resultado (N/N OK + arch) junto al resumen de commit.
+
+## Alcance
+
+- Default: unit del cambio (no exige `npm test` completo ni e2e en cada commit).
+- Si el cambio es transversal (shared, muchos features) → `npm run test:unit` o varios specs en batch.
+- Diff con `src/` → `test:arch` siempre (ciclos nuevos fuera del baseline rompen CI).
+- Rebase / solo docs / solo `.cursor/rules` → tests no aplican.
+
+## Prohibido
+
+- `git commit` / `git push` de código de producto sin haber corrido al menos los unit tests del alcance.
+- Decir “listo para commit” sin haber ejecutado los tests cuando el diff incluye `src/` o `test/`.

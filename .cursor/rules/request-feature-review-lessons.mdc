@@ -1,0 +1,56 @@
+---
+description: Convenciones request/solicitudes — evitar repetir review PR 193
+alwaysApply: true
+---
+
+# Request feature — lecciones de review (193)
+
+Aplica al implementar o rebasear `request-feature`, `location-feature` (ubicación) y PRs encadenadas form → update → finalize.
+
+## Dominio — `*Props` y update
+
+Ver `domain-entity-props-create.mdc` (un solo `*Props`; create con `Omit` de state; update con interfaz explícita como `RequestFormDetailsUpdate`).
+
+## DTOs de aplicación
+
+- `UpdateRequestDto` (y similares) declaran **campos y validaciones propias**, como `UpdateBranchDto`.
+- **Prohibido** `export class UpdateXxxDto extends CreateXxxDto {}` vacío solo para reutilizar validación.
+
+## Ubicación geográfica — bounded context location
+
+- Validar país + unidades geográficas (departamento/municipio) en **`location-feature`**, p. ej. `ResolveGeographicLocationUseCase`.
+- **Prohibido** resolver jerarquía geográfica en `request-feature` (resolver privado, excepciones de location duplicadas).
+- API y dominio request usan nombres explícitos:
+  - `departmentGeographicalUnitId`
+  - `municipalityGeographicalUnitId`
+- Columnas BD pueden seguir `department_id` / `municipality_id` vía `@Column({ name: '…' })`.
+
+## Catálogos manejados por FE (referral, etc.)
+
+- Backend **almacena entero nullable** (`referral?: number | null`).
+- **Prohibido** enum de dominio/DTO con valores del catálogo acordado con FE (`RequestReferral`, `@IsIn` de catálogo).
+- **Prohibido** tabla catálogo + FK (`referral_sources`) si FE ya posee el catálogo.
+
+## Mensajes de `DomainException` (español)
+
+- Oraciones completas, claras para quien consume la API.
+- **Evitar** construcciones ambiguas o mal redactadas:
+  - ❌ «… de forma coherente o omitirse»
+  - ❌ reflexivos/passiva confusa («omitirse», «ser enviado» sin sujeto claro)
+- **Preferir** pares explícitos:
+  - ✅ «… deben enviarse juntos o no enviarse»
+  - ✅ «… deben enviarse completos o no enviarse ninguno»
+- Releer el mensaje en voz alta antes de commitear; si suena raro al usuario final, reescribir.
+
+## Use cases — orquestación limpia
+
+- UC de create/update **orquesta**; mapeo campo a campo del formulario va en **mapper** (`UpdateRequestMapper.toFormDetailsUpdate`), no bloques de 15 asignaciones inline si el UC pierde legibilidad.
+- Un solo `return RequestMapper.toDetail(request)` al final cuando el flujo lo permita.
+
+## Checklist antes de abrir/reply review
+
+1. ¿Un solo `*Props`? ¿Create con `Omit` de state OK; update **sin** `Omit`/`Pick` sobre Props?
+2. ¿Update DTO explícito (no `extends Create`)?
+3. ¿Ubicación solo en location UC + nombres `*GeographicalUnitId`?
+4. ¿Catálogos FE como `number`, sin enum backend?
+5. ¿Mensajes de excepción en español natural?

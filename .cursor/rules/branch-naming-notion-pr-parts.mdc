@@ -1,0 +1,33 @@
+---
+description: Nomenclatura de ramas feat-<NotionId> y partes de PR de la misma tarea
+alwaysApply: true
+---
+
+# Ramas — id Notion y partes de PR
+
+Fuente: `docs/CONTRIBUTING.md`.
+
+## Formato
+
+`<tipo>-<id tarea Notion>/<descripción-corta>`
+
+Ejemplo: `feat-193/5-finalize`
+
+## Varias PRs de la misma tarea
+
+Incluir el **número de parte** (1, 2, 3…) en el path, justo después del id:
+
+`feat-<id>/<n>-<descripción-corta>`
+
+| Parte | Ejemplo |
+|-------|---------|
+| PR1 | `feat-193/1-unify-message-model` |
+| PR5 | `feat-193/5-finalize` |
+| PR6 | `feat-193/6-permissions` |
+
+En chat/Notion se puede anotar `193|5`; en **git** no usar `|` (inválido en Windows) — usar `/<n>-`.
+
+## Alcance
+
+- **No** renombrar PRs/ramas ya abiertas en remoto solo por nomenclatura.
+- **Sí** aplicar desde la siguiente rama nueva en adelante (p. ej. PR5+ de la 193).

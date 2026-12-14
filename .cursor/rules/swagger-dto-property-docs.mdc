@@ -1,0 +1,51 @@
+---
+description: Documentación Swagger de campos en DTOs (@ApiProperty con description)
+globs: src/**/application/dtos/**/*.ts
+alwaysApply: false
+---
+
+# Swagger en DTOs — cada campo documentado
+
+Base: `docs/architecture/application-layer/dtos.md`. Referencia: `ModuleResponseDto`, `CreateModuleDto`, `ServiceTypeResponseDto`.
+
+## Obligatorio
+
+- Todo `@ApiProperty` / `@ApiPropertyOptional` lleva **`description` en español** con el significado de negocio del campo.
+- Mismo campo del mismo recurso → **misma `description`** en create / update / response / list / catálogo. Copiar del DTO hermano antes de redactar una nueva.
+- `X | null` → `nullable: true`.
+- Enum → `enum: XxxEnum`. DTO anidado → `type: XxxDto`; array → `type: [XxxDto]` (+ `description`).
+- En DTOs de entrada, restricciones Swagger alineadas con `class-validator`: `maxLength` ↔ `@MaxLength`, `minimum` ↔ `@Min`, `maximum` ↔ `@Max`.
+- Orden de opciones: `description` primero; luego `type`/`enum`, `nullable`, `example`, restricciones.
+
+```typescript
+// ❌ BAD — sin description
+@ApiPropertyOptional({ nullable: true })
+sessions!: number | null;
+
+@ApiProperty()
+id!: string;
+
+// ✅ GOOD
+@ApiPropertyOptional({
+  description: 'Sesiones incluidas por defecto',
+  nullable: true,
+})
+sessions!: number | null;
+
+@ApiProperty({ description: 'ID del módulo' })
+id!: string;
+```
+
+## Prohibido
+
+- `@ApiProperty()` / `@ApiPropertyOptional()` vacío o solo con `nullable`/`example`/`type`.
+- `description` que solo repite el nombre del campo (`'Sessions'`, `'Id'`) sin decir de qué recurso o qué representa.
+- Describir el mismo campo con textos distintos entre DTOs del mismo recurso.
+- Regenerar `openapi.json` para documentar (ver `openapi-json-not-regenerated.mdc`).
+
+## Checklist
+
+1. ¿Cada decorador Swagger del archivo tiene `description`?
+2. ¿Un DTO hermano ya describe ese campo? → reutilizar el texto.
+3. ¿Nullable / enum / tipo anidado declarados?
+4. ¿DTO de entrada? → `maxLength`/`minimum`/`maximum` coinciden con los validadores.

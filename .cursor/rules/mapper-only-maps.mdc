@@ -1,0 +1,66 @@
+---
+description: Mappers solo transforman dominio/proyección → ResponseDto; opcionales con if (value); reglas de negocio y diffs fuera del mapper
+alwaysApply: true
+---
+
+# Mapper — solo mapea
+
+Ver `docs/architecture/application-layer/mappers.md`: el mapper es la **única transformación** entidad de dominio / proyección → `*ResponseDto`.
+Decide **cómo se ve** la respuesta (forma, tipos, claves presentes), nunca **qué es válido** en el negocio.
+
+## Permitido en `application/mappers/*.mapper.ts`
+
+- Copiar campos: `dto.id = entity.id`.
+- Desempaquetar value objects: `email.value`, `?? null`.
+- Mapear hijos al DTO de su tipo: `role.grantedPermissions.map(PermissionMapper.toResponse)`.
+- Omitir opcionales vacíos: `if (value) dto.field = value` (cubre `null` / `undefined` / `''`), o no asignar.
+- Estilo: `const dto = new XxxResponseDto();` + asignaciones (como `ClientDetailMapper`).
+
+```typescript
+// ✅ GOOD — presentación: la clave aparece solo si hay valor
+const dto = new GetBranchByIdResponseDto();
+dto.branchId = domain.branchId;
+if (domain.landline1) dto.landline1 = domain.landline1;
+return dto;
+```
+
+## Prohibido
+
+- `if` que decide una **regla de negocio**: estado, tipo o combinación válida que ya garantiza la entidad
+  (ej. `if (item.type === OBSERVATIONS)` para decidir si hay categoría — eso lo fija `BranchObservation.normalize`).
+- Comparar estados, calcular diffs before/after, filtrar claves que cambiaron.
+- Defaults de dominio o validaciones.
+- Armar payloads de auditoría/historial (`changes`, `snapshot`) o cualquier objeto que no sea el ResponseDto.
+- Métodos distintos de `toResponse` / `to<Nombre>Response`.
+- `for` + `delete dto[key]` para «limpiar» nulos: oscurece el contrato y puede borrar campos obligatorios.
+- Sacar lógica a un helper con forma de mapper (`*.changes.ts`, `XxxChanges.toSnapshot`) en `use-cases/` u otra carpeta.
+- Tipos o constantes nuevos (exportados **o locales** del UC: `interface *Snapshot`, `*AuditedLine`, `AUDITED_*_FIELDS`) solo para tipar o listar los campos del diff de auditoría. El lector devuelve `Record<string, unknown>` y el diff recorre `Object.keys(previous)`: cada campo auditado se declara una sola vez.
+- Comentar el mapeo campo a campo o «asegurar que no haya null»: el `if` ya lo dice.
+
+## Dónde va la lógica
+
+- Regla del agregado → método en la entidad de dominio.
+- Diff / auditoría / orquestación → **use case impl**, en métodos privados con nombre de dominio (`diffProfileFields`, `buildDeletionAuditChanges`).
+- Tipar con lo que ya pide el destino (p. ej. `Record<string, unknown> | null` de `changes`), sin inventar tipos.
+
+```typescript
+// ❌ BAD — diff en el mapper (o en un *.changes.ts con forma de mapper)
+export class BranchObservationAuditMapper {
+  static toUpdatedChanges(before: Snapshot, after: Snapshot) { /* for + compare */ }
+}
+
+// ✅ GOOD — el mapper solo responde; el diff es privado del UC
+export class BranchObservationAuditMapper {
+  static toResponse(log, performer): AuditBranchObservationLogResponseDto { /* campos */ }
+}
+// UpdateBranchObservationUseCaseImpl
+private diffAuditedFields(previousFields, currentFields): Record<string, unknown> | null { ... }
+```
+
+## Checklist
+
+1. ¿El `if` solo omite un opcional vacío? → OK.
+2. ¿El `if` decide por estado/tipo/validez o compara antes/después? → entidad (regla) o UC (diff/auditoría).
+3. ¿Devuelve algo que no es un `*ResponseDto`? → no es mapper; mover al UC.
+4. ¿Se creó un archivo/clase/tipo nuevo solo para alojar esa lógica? → privado del UC.
+5. ¿El UC declara interfaces/constantes solo para el diff de auditoría? → lector `Record<string, unknown>` + `Object.keys`, como `UpdateClientElectronicBillingUseCaseImpl`.

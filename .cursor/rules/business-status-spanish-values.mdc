@@ -1,0 +1,35 @@
+---
+description: Estados de catálogo/entidad de negocio en español (ACTIVO/INACTIVO)
+globs: '**/domain/value-objects/*status*.ts,**/domain/value-objects/*state*.ts,**/*.entity.ts'
+alwaysApply: false
+---
+
+# Estados de negocio — valores en español
+
+Los enums de estado/status de catálogo y entidades de negocio persisten el **valor en español**.
+Para el par ACTIVO/INACTIVO reutilizar `ActiveInactiveStatus` (`shared/domain/value-objects/`).
+
+## Obligatorio
+
+```typescript
+import { ActiveInactiveStatus } from '@shared/domain/value-objects/active-inactive-status.enum';
+
+// ActiveInactiveStatus.ACTIVE = 'ACTIVO'
+// ActiveInactiveStatus.INACTIVE = 'INACTIVO'
+```
+
+- Clave TS en inglés (`ACTIVE`) si el equipo lo prefiere; **valor** (`= '…'`) en español.
+- Default de columna / migración alineado al valor (`'ACTIVO'`), no `'ACTIVE'`.
+
+## Prohibido (código nuevo)
+
+- Persistir `'ACTIVE'` / `'INACTIVE'` en inglés para estados de negocio/catálogo.
+- Inventar un tercer estado (`ELIMINADO`, etc.) salvo que el dominio lo exija (p. ej. empleado).
+- Duplicar un enum local solo con ACTIVO/INACTIVO.
+
+## Checklist
+
+1. ¿Solo ACTIVO/INACTIVO? → `ActiveInactiveStatus`.
+2. ¿El valor en BD se lee igual que Branch/Employee? → `ACTIVO` / `INACTIVO`.
+3. ¿Swagger documenta el enum con esos valores?
+4. ¿Default en entity/migración usa el string español?

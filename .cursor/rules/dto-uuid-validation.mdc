@@ -1,0 +1,32 @@
+---
+description: Validación de ids UUID en DTOs de application
+globs: src/**/application/dtos/*.ts
+alwaysApply: false
+---
+
+# DTOs — `@IsUUID()` sin versión
+
+El DTO valida **formato** de UUID; la existencia la resuelve el repositorio (404). `ParseUUIDPipe` en rutas acepta cualquier versión por defecto: body y path validan igual.
+
+## Obligatorio
+
+- Ids en DTOs: `@IsUUID()` sin argumento.
+- Arrays de ids: `@IsUUID(undefined, { each: true })`.
+
+## Prohibido
+
+- `@IsUUID('4')` (o cualquier versión fija) en DTOs nuevos o tocados.
+
+```typescript
+// ❌ BAD
+@IsUUID('4')
+moduleId!: string;
+
+// ✅ GOOD
+@IsUUID()
+moduleId!: string;
+```
+
+## Checklist
+
+1. ¿Hay `@IsUUID('<versión>')` en el DTO? → `@IsUUID()`.

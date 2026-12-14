@@ -1,0 +1,24 @@
+---
+description: En repository.impl preferir find/createQueryBuilder; SQL crudo solo con justificación
+alwaysApply: true
+---
+
+# TypeORM — QueryBuilder / find, no SQL a mano
+
+Patrón del repo: `createQueryBuilder` / `find` / `findOne` (roles, clients, branches, …).
+
+## Obligatorio
+
+- Lecturas nuevas en `*.repository.impl.ts` con API TypeORM (`find*`, `createQueryBuilder`, `getRawOne`/`getMany`).
+- Joins y `EXISTS` expresados con el QB (`subQuery()`, `leftJoin`, etc.) cuando haga falta una sola ida a BD, sin hardcodear nombres de tablas en SQL crudo.
+
+## Prohibido (código nuevo)
+
+- `manager.query` / `repository.query` con SQL string salvo workaround documentado (bug TypeORM, SQL que el QB no expresa).
+- SQL crudo embebido en `where`/`andWhere` (p. ej. `EXISTS (SELECT 1 FROM tabla ...)`) cuando `query.subQuery()` lo expresa.
+- Copiar SQL crudo “porque es una query” cuando el QB alcanza.
+
+## Checklist
+
+1. ¿Se puede con `find`, `createQueryBuilder` o `subQuery()`? → sí → no SQL string.
+2. ¿SQL crudo inevitable (p. ej. `WITH RECURSIVE`)? → comentario de **workaround** en la impl (único caso permitido de comentario ahí).

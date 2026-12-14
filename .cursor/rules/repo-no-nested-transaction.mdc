@@ -1,0 +1,49 @@
+---
+description: Repos no abren transaction si application ya orquesta con UnitOfWork
+globs: "**/infrastructure/repositories/*.repository.impl.ts"
+alwaysApply: false
+---
+
+# Repo — sin transacción anidada bajo UoW
+
+La atomicidad multi-escritura la abre **application** (`*UnitOfWork.runInTransaction` /
+`DataSource.transaction`). El repo construido con el `manager` de esa tx ya participa;
+abrir otra `manager.transaction` anida savepoints y oscurece el borde de la UoW.
+
+## Obligatorio
+
+- Dentro de `*.repository.impl.ts`, `delete`/`save` (p. ej. reemplazo de hijos del agregado)
+  usan `this.*.manager` (o el `Repository` inyectado) **sin** envolver en
+  `manager.transaction(...)` cuando el caller típico es un UoW.
+- Si un `save` debe ser atómico solo (delete hijos + insert) y **también** se llama fuera
+  de UoW: preferir que el UC use UoW, o documentar la excepción; no anidar “por si acaso”
+  cuando el UoW ya existe.
+
+## Prohibido
+
+```typescript
+// ❌ BAD — UoW ya abrió tx; el repo anida otra
+async save(deal: Deal): Promise<void> {
+  await this.dealOrm.manager.transaction(async (manager) => {
+    await manager.delete(ProductDealEntity, { dealId: deal.id });
+    await manager.save(DealEntity, this.toPersistence(deal));
+  });
+}
+
+// ✅ GOOD — misma atomicidad vía el manager del UoW (o del DataSource si no hay UoW)
+async save(deal: Deal): Promise<void> {
+  const manager = this.dealOrm.manager;
+  await manager.delete(ProductDealEntity, { dealId: deal.id });
+  await manager.save(DealEntity, this.toPersistence(deal));
+}
+```
+
+- Abrir `DataSource.transaction` / `EntityManager.transaction` desde application o domain
+  (sigue mandando `multi-write-unit-of-work.mdc`).
+
+## Checklist
+
+1. ¿El UC llama `runInTransaction` y pasa repos del `manager`? → el impl **no** anida tx.
+2. ¿Delete + save de hijos? → mismo `manager`; la tx la aporta el UoW (o una tx local solo
+   si no hay UoW y el contrato lo exige).
+3. ¿Hay `manager.transaction` en el impl? → justificar caller fuera de UoW o quitar.

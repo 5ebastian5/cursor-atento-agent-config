@@ -1,0 +1,51 @@
+---
+description: Value objects — valor con significado propio, guardado por la entidad y válido desde create
+globs: src/**/domain/value-objects/*.ts,src/**/domain/entities/*.ts
+alwaysApply: false
+---
+
+# Value objects — qué es un VO y qué no
+
+Complementa `docs/architecture/domain-layer/value-objects.md`.
+
+Un VO es un **valor con significado propio** en el negocio (`Email`, `Money`, un descuento con su tipo):
+se entiende sin la entidad que lo contiene, es inmutable y se compara por valor.
+
+## Obligatorio
+
+- Cálculos de las **cifras propias de una entidad** (subtotal, IVA y total de una línea; totales del agregado) van en la **entidad**.
+ Si varias entidades comparten la fórmula → clase base de entidad (`DealLine` ← `ModuleDeal` / `ServiceDeal`).
+- La entidad guarda la **instancia** del VO en sus props; sus getters delegan en él.
+- Reglas **intrínsecas** del valor se validan en `create` (always valid). Los métodos solo validan lo que depende de un argumento externo (ej. `amountOver(base)`: "supera la base").
+- Factories alternativas (`fromNullable`) delegan en `create`. `reconstitute` solo rearma datos persistidos, sin recalcular.
+- Campos privados + getters (patrón `Email`).
+
+## Permitido
+
+- Lógica propia del **valor** dentro del VO (normalizar, comparar, aritmética de `Money`).
+
+## Prohibido
+
+```typescript
+// ❌ BAD — VO que solo agrupa montos derivados de la línea; no significa nada fuera de ella
+class DealLineAmounts { subtotal; ivaValue; total; static create(linePricing) { /* fórmula */ } }
+return new ModuleDeal(id, { ...props, amounts: DealLineAmounts.create(linePricing) });
+
+// ✅ GOOD — la línea calcula sus propias cifras (como OrderItem / OrderLine)
+abstract class DealLine<TProps extends DealLineProps> {
+  protected static calculateAmounts(linePricing) { /* fórmula */ }
+  get subtotal(): number { return this.props.subtotal; }
+}
+return new ModuleDeal(randomUUID(), { ...props, ...DealLine.calculateAmounts(linePricing) });
+```
+
+- VO como "bolsa" de resultados calculados de una entidad, o como calculadora que se descarta tras crearlo.
+- Validar una regla intrínseca tarde (en un método de uso en vez de `create`).
+- Factory que haga `new` saltándose la validación de `create`.
+
+## Checklist
+
+1. ¿El valor tiene sentido sin la entidad que lo contiene? Si no → es lógica de la entidad, no un VO.
+2. ¿Alguna entidad guarda el VO? Si se descarta tras crearlo → no es un VO.
+3. ¿Puedo instanciar un valor inválido? → mover la regla a `create`.
+4. ¿Hay `new Xxx(...)` fuera de `create` / `reconstitute`? → delegar.

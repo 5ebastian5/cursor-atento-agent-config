@@ -1,0 +1,25 @@
+---
+description: Domain sin acoplarse a application ni a outcomes de orquestación
+globs: '**/domain/**/*.ts'
+alwaysApply: true
+---
+
+# Domain — sin acoplamiento inválido (Clean Architecture)
+
+La dependency rule: el dominio no conoce application ni “cómo el UC consultó”.
+
+## Obligatorio
+
+- Inputs de `create` / update del agregado = estado o reglas del **modelo** (lo que la entidad guarda o garantiza).
+- Existencia, unicidad, locks y demás lecturas de puertos: las resuelve el **UC** (o helper) **antes** de llamar al domain.
+
+## Prohibido
+
+- Campos en inputs del domain que solo existen porque el UC ya habló con un puerto (flags, snapshots de “¿existe?”, outcomes de validación) y hacen que el entity decida NotFound/Duplicate/Locked.
+- Que el domain importe o tipen contratos de application, o shapes de proyección de repo hechos para armar respuesta/cotización (p. ej. devolver el `*Result` del puerto desde la entidad).
+
+## Checklist (review)
+
+1. ¿Este campo del input está en `*Props` / estado del agregado? Si no → ¿por qué está en el domain?
+2. ¿Sin ese campo el UC podría tirar igual tras consultar el puerto? → el campo sobra en el domain.
+3. Severidad: **`[bloqueante]`** — no pasa review.

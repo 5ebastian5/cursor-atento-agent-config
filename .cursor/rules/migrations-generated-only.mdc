@@ -1,0 +1,31 @@
+---
+description: Las migraciones TypeORM se generan con la CLI, no se escriben ni se editan a mano
+alwaysApply: true
+---
+
+# Migraciones: generadas, nunca escritas a mano
+
+La fuente de verdad del esquema son las **entities** de TypeORM. Las migraciones son
+la salida de `migration:generate`, no un archivo que se redacte.
+
+## Prohibido
+
+- Crear archivos en `src/shared/infrastructure/migrations/` escribiendo el SQL a mano.
+- Editar una migración ya existente (aunque no esté mergeada) para “ajustar” el esquema.
+- Inventar timestamps, nombres de constraints o índices.
+- Ejecutar `migration:run` / `migration:revert` sin pedirlo al usuario.
+
+## Flujo correcto ante un cambio de esquema
+
+1. Cambiar la **entity** (`*.entity.ts`) y el resto de capas afectadas.
+2. Avisar al usuario que hace falta regenerar la migración.
+3. El usuario ejecuta:
+
+```bash
+npm run migration:generate -- src/shared/infrastructure/migrations/<Nombre>
+```
+
+4. Solo después de eso se revisa el archivo generado (leerlo, no reescribirlo).
+
+Si el cambio de esquema requiere datos (backfill, seeds), se propone aparte y se
+espera confirmación.

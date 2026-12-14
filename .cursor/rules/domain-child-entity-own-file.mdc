@@ -1,0 +1,44 @@
+---
+description: Hijo con id/tabla propia = clase de dominio en su propio *.domain.ts; un solo export interface por archivo
+globs: '**/domain/entities/**/*.domain.ts'
+alwaysApply: true
+---
+
+# Domain — entidades hijas en su propio archivo
+
+Patrón del repo: `Role.grantedPermissions: Permission[]` con `Permission` en `permission.domain.ts`.
+
+## Obligatorio
+
+- Si el hijo tiene **`id` propio o tabla propia** (líneas, detalles, relaciones N:M con datos) → es **entidad**:
+  - clase en su propio `*.domain.ts` (`module-deal.domain.ts`, `service-deal.domain.ts`)
+  - un `XxxProps`, `create` (genera id) / `reconstitute`, getters
+  - nombre igual al de la tabla / entity ORM (`ModuleDeal` ↔ `ModuleDealEntity`)
+- El agregado padre guarda **instancias**: `moduleDeals: ModuleDeal[]`, no props planos.
+- El repo impl reconstruye cada hijo con `Hijo.reconstitute(...)` en `toDomain`.
+- Cada `*.domain.ts` exporta **una sola** interface (`*Props` de su clase).
+
+## Excepción
+
+- Valor **sin id ni tabla**, guardado dentro del padre (columna `jsonb`) → interface en el mismo archivo del padre.
+  Ej.: `BranchObservationFileValue` en `branch-observation.domain.ts`.
+
+## Prohibido
+
+```typescript
+// ❌ BAD — hijos con id/tabla como interfaces dentro del padre
+export interface DealModuleLineProps { id: string; moduleId: string; }
+export interface DealProps { moduleLines: DealModuleLineProps[]; }
+
+// ✅ GOOD — cada hijo es entidad en su archivo
+// module-deal.domain.ts
+export class ModuleDeal { static create(props: ModuleDealProps) {...} }
+// deal.domain.ts
+export interface DealProps { moduleDeals: ModuleDeal[]; }
+```
+
+## Checklist (implementar y review)
+
+1. ¿`*.domain.ts` con más de un `export interface`? → justificar como valor jsonb o separar.
+2. ¿El hijo tiene `id` o tabla? → clase propia en su archivo.
+3. ¿El padre guarda props planos de hijos con identidad? → cambiar a instancias.

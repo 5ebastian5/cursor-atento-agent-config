@@ -1,0 +1,26 @@
+---
+description: No decidir por el usuario ante ambigüedad o malinterpretación; preguntar
+alwaysApply: true
+---
+
+# Preguntar antes de decidir
+
+Si el mensaje del usuario es ambiguo, contradictorio con un hallazgo previo, o admite dos lecturas (p. ej. “no marques X” vs “X no es obligatorio”), **no** elegir una interpretación y cerrar el tema.
+
+## Obligatorio
+
+- Ante duda de producto, alcance, schema (FK/relación/índice), o “¿esto era hallazgo o deuda aplazada?” → **una pregunta corta** y esperar respuesta.
+- Si el usuario corrige un hallazgo del agente → aclarar qué entendiste y pedir confirmación antes de “retirar”, “inventar decisión” o cambiar código.
+- Decisiones de negocio/integridad (¿existe la relación?, ¿nullable?, ¿ON DELETE?) las cierra el usuario; el agente aporta evidencia (código + industria con link leído), no el veredicto final.
+
+## Prohibido
+
+- Inferir “ya está decidido / no es obligatorio / fuera de scope” solo porque el pushback fue confuso.
+- Retirar o inventar hallazgos de review/pre-pr sin confirmar con el usuario qué quería decir.
+- Aplicar o deshacer cambios de schema/alcance “para alinearse” a una lectura no confirmada.
+
+## Checklist
+
+1. ¿Hay dos lecturas razonables? → preguntar; no ejecutar.
+2. ¿Estoy a punto de decir “decidimos que…” sin cita explícita del usuario en este hilo? → preguntar.
+3. ¿El siguiente paso toca FK, migración, permiso o contrato HTTP? → confirmar alcance en una frase.

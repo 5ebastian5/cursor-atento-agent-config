@@ -1,0 +1,51 @@
+---
+description: Listados HTTP — ResponseDto de listado; no ensuciar el DTO de detalle
+alwaysApply: true
+---
+
+# Listados — contrato HTTP propio (no el DTO de detalle)
+
+Lecciones get-branches-by-client + GetClients / mappers.md.
+
+## Dónde va cada pieza (listado paginado con proyección)
+
+| Pieza | Rol |
+|-------|-----|
+| `*ListItem` / `*Record` en `domain/repositories/response/` | Proyección de lectura del repo (join/campos de lista) |
+| `*ListItemOutput` (u `*Output`) en el puerto del UC | Contrato del UC: `PaginatedResultDto<*ListItemOutput>` — **no** reexportar el `*ListItem` del repo (patrón `GetProducts`) |
+| `*ResponseDto` / `Paginated*ResponseDto` en `application/dtos/` | Contrato HTTP + Swagger (`@ApiProperty`) |
+| Mapper | Proyección/entidad → Output y/o ResponseDto (p. ej. `ProductMapper.toProductListItemResponse`) |
+
+## Obligatorio
+
+- Swagger del GET listado tipa un **DTO de listado** (como `PaginatedClientResponseDto`), no el genérico crudo si el feature ya tiene shape propio.
+- Campos solo del listado (`serviceTypeName`, nombres resueltos, etc.) viven en el **DTO/proyección de lista**, no se agregan “por si acaso” al DTO de detalle (`BranchResponseDto` de create/update/get-by-id).
+
+## Prohibido
+
+- Meter en `BranchResponseDto` (u homólogo de detalle) `countryName` / `geographicalUnitName` / `serviceTypeName` que el `BranchMapper.toResponse` **no** rellena y que el listado no usa.
+- Tipar el `execute` del UC con el `*ListItem` del repo (deuda GetClients; **no** en código nuevo — ver `use-case-output-naming`).
+- Devolver el listado sin documentar ítems en Swagger cuando el resto del feature sí documenta responses.
+
+```typescript
+// ❌ BAD — ensucia detalle; listado sin DTO propio
+class BranchResponseDto { ...; countryName?: string; serviceTypeName?: string; }
+@ApiResponse({ type: PaginatedResultDto }) // sin shape de ítem
+
+// ✅ GOOD — listado con contrato propio; detalle intacto
+// branch-list-item.ts (repo) + PaginatedBranchListResponseDto (application/dtos)
+// GetBranchesByClientOutput = PaginatedResultDto<BranchListItem>
+@ApiResponse({ type: PaginatedBranchListResponseDto })
+```
+
+## Mapper
+
+- Listado nuevo: mapear `*ListItem`/`*Record` → `*ListItemOutput` (y/o ResponseDto) en la impl, como `GetProducts`.
+- GetClients passthrough repo→HTTP: **deuda**; no plantilla.
+- Composición (employee + person + role): **Mapper obligatorio** en el UC impl, no en el controller.
+
+## Checklist
+
+1. ¿Campos nuevos en el DTO de detalle sin uso en mapper/create/update? → sacar o no mergear.
+2. ¿Firma del UC usa `*ListItem` del repo? → `*ListItemOutput` + map (GetProducts).
+3. ¿Swagger del GET lista documenta el ítem? → ResponseDto de listado.

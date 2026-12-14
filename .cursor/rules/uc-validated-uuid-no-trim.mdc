@@ -1,0 +1,13 @@
+---
+description: UC — no sanear (trim) un UUID que ya validó ParseUUIDPipe
+globs: '**/application/use-cases/**/*.impl.ts'
+alwaysApply: false
+---
+
+# UC — UUID ya validado
+
+Si el controller ya usa `ParseUUIDPipe` en el param:
+
+- **Prohibido** `id.trim()` (u otro «sanitize») en `execute` solo por espacios.
+- El pipe ya rechaza UUID inválido; el UC recibe el id listo para el repo.
+- No escribir tests de «trim de espacios» en ese flujo.

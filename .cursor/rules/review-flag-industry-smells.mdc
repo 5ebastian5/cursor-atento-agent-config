@@ -1,0 +1,59 @@
+---
+description: En review/pre-pr marcar olores CA/DDD que la industria rechaza, aunque no sean el foco de la PR
+alwaysApply: true
+---
+
+# Review — olores de industria (forzar alerta)
+
+Fuentes de apoyo (no dogma único): [Milan — CA anti-patterns](https://milanjovanovic.tech/blog/clean-architecture-anti-patterns), [nestjs-ddd-doctor](https://github.com/lucasscurtoo/nestjs-ddd-doctor), [NestJS Doctor architecture](https://www.nestjs.doctor/docs/rules/architecture).
+
+En `/pre-pr`, review de PR o diff vs develop: **buscar y reportar** estos olores aunque “ya venían” o no sean el ticket. Preferir severidad `[bloqueante]` / `[mejorable]` como en pre-pr.
+
+## Obligatorio alertar
+
+| Olor | Por qué importa |
+|------|-----------------|
+| **UC → UC** (`UseCase` inyectado/llamado desde otro UC) | El UC deja de ser entrypoint; se vuelve helper. Preferir método privado, `application/helpers/` excepcional, o puerto de repo. |
+| **Dominio con I/O o framework** (`@nestjs`, TypeORM, HTTP, repo concreto en `domain/`) | Rompe dependency rule; dominio no testeable en puro. |
+| **Domain acoplado a orquestación** (inputs del entity con flags/snapshots/outcomes del UC; proyección de repo desde la entidad) | Rompe CA: el domain no debe depender de “qué consultó application”. Ver `domain-no-invalid-coupling.mdc`. **`[bloqueante]`**. |
+| **Controller con reglas de negocio / repo / ORM** | Adapter HTTP debe: recibir → UC → devolver. |
+| **Application → infrastructure concreta** | El UC habla con **puertos**, no con `*.repository.impl` / TypeORM. |
+| **Reglas de negocio solo en el UC** (validaciones de invariante inline que pertenecen a entidad/VO) | UC orquesta; dominio garantiza. |
+| **Mapper / “helper tipo mapper” con reglas, diffs o auditoría** | Ver `mapper-only-maps.mdc`. |
+| **≥2 writes en repos distintos sin `*UnitOfWork`** | Ver `multi-write-unit-of-work.mdc`. |
+| **Función suelta en raíz de `domain/`** solo para clasificar/validar un valor | Preferir VO `create` (o entidad si hay identidad). |
+| **Capa nueva inventada** (`services/`, helpers raros) sin doc/rule del repo | Debe existir en `docs/architecture/` o marcarse como excepción consciente. |
+| **Import cross-feature de `application/` ajeno** (sobre todo `*UseCase` u otros internals) | Acopla bounded contexts. Preferir contrato del feature dueño (puerto/domain exportado, o `application/helpers/` documentado). Si es legado no tocado → `[mejorable]`; si el diff lo introduce/amplía → alertar. |
+| **Controller con muchos `if`/`for`/`switch`** | Heurística: revisar *qué* deciden (¿negocio u orquestación?). No es corrección automática por conteo; reportar `[mejorable]` o `[bloqueante]` según el contenido. |
+| **Controller inyecta `*Service` Nest** (clase application/infra genérica) en vez de `*UseCase` | Hábito CRUD Nest; aquí el entrypoint HTTP es el UC. Distinto de `application/helpers/` excepcional llamado **desde** UCs. |
+| **Domain events / `Result` tipado en vez de `DomainException`** | Patrones de industria válidos en otros codebases; **no** exigirlos aquí. Si el diff los introduce o debate excepciones vs Result/events → mirar el caso y alinear a lo que ya hace el repo (filtro HTTP + excepciones), sin imponer moda. |
+
+## Cómo reportar
+
+- Nombrar el olor + archivo/símbolo.
+- Una línea de alternativa alineada al repo (no ensayo teórico).
+- No silenciar con “fuera de alcance / ya estaba”: si entró o se tocó el archivo, se menciona; si es legado no tocado, `[mejorable]` / deuda, no inventar refactor obligatorio salvo que el diff lo amplíe.
+
+## Prohibido
+
+- Hacer review “solo del ticket” e ignorar UC→UC u otros olores de la tabla si aparecen en el diff.
+- Inventar olores de moda no listados aquí sin proponerlos al usuario primero.
+
+## Checklist rápido (diff)
+
+1. ¿Algún `*UseCase` inyectado en otro `*UseCase.impl`?
+2. ¿Imports Nest/TypeORM en `domain/`? ¿Inputs del entity con outcomes de puertos / proyección de repo en la entidad? (`domain-no-invalid-coupling`)
+3. ¿Controller con `if` de negocio, repo o mapper dominio→DTO?
+4. ¿UC importa `infrastructure/` del mismo feature?
+5. ¿Invariantes en el UC que deberían ser `Entity`/`VO.create`?
+6. ¿Mapper con compare/diff/audit payload?
+7. ¿Dos `save`/`delete` en repos distintos sin UoW?
+8. ¿Archivo suelto raro en `domain/` o `application/` sin carpeta documentada?
+9. ¿Import de `application/` / `*UseCase` de otro feature?
+10. ¿Controller con muchos branches: son de negocio?
+11. ¿Controller inyecta `*Service` en lugar de `*UseCase`?
+12. ¿El diff mete domain events / Result donde el repo usa excepciones?
+
+## Fuera de esta rule (no ampliar solo)
+
+Estética, naming preferido sin impacto de capas, refactors masivos de legado no tocado.

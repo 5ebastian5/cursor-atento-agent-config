@@ -1,0 +1,30 @@
+---
+description: La query del repo carga solo lo que ese UC/mapper usa (listado ≠ detalle)
+globs: "**/repositories/*.repository.impl.ts"
+alwaysApply: false
+---
+
+# Repo — cargar solo lo que el caller necesita
+
+Cada método del repositorio sirve a un contrato de lectura. Traer joins o columnas que
+nadie mapea es I/O muerto y acopla listado a detalle.
+
+## Obligatorio
+
+- `relations` / selects / joins solo si el **caller** (UC + mapper / proyección) los usa.
+- Listado y detalle son contratos distintos: el listado no arrastra relaciones del get-by-id
+  “por si acaso”.
+- Si hace falta otra forma de datos → otro método de puerto (o proyección), no hinchar el
+  `findAll` genérico.
+
+## Prohibido
+
+- `relations: { …: true }` en un find de listado cuando el DTO/Output no expone esos hijos.
+- Reusar el `findById` “completo” para armar un listado liviano.
+- Justificar el join con “después quizás lo necesitamos”.
+
+## Checklist
+
+1. ¿Cada relación cargada aparece en el Output/Response de ese flujo?
+2. ¿Listado y detalle comparten el mismo find? → separar o aligerar el de lista.
+3. ¿Se puede borrar el join y el mapper sigue igual? → sobraba.

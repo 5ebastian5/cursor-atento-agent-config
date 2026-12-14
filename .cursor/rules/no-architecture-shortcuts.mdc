@@ -1,0 +1,68 @@
+---
+description: Prohíbe atajos que ignoren docs, SRP o Clean Architecture
+alwaysApply: true
+---
+
+# Sin atajos — Clean Architecture + SRP primero
+
+Antes de escribir o rebasear código en este repo:
+
+1. Leer `docs/architecture/` (controllers, use-cases, mappers, services, repositories, persistence, dependency-inversion, entity, value-objects).
+2. Seguir el patrón del feature de referencia (`employee-feature`), no inventar uno “más rápido”.
+3. **Velocidad no justifica saltar capas.** Si “compila ya” pero mezcla responsabilidades, está mal: parar y colocar el código en la capa correcta.
+
+## Single Responsibility (una razón de cambio por pieza)
+
+| Pieza | Solo hace |
+|-------|-----------|
+| Domain entity | Identidad + invariantes + reglas de negocio |
+| Value object | Invariante de un valor / combinación **sin** `id` ni I/O |
+| Use case (impl) | Orquestar repos/dominio; al final `Mapper.toResponse` |
+| Application service | Orquestación **compartida** repo+dominio (excepcional; ver `new-abstraction-decision`) |
+| Mapper | Única transformación dominio → ResponseDto |
+| Repository impl | Persistencia; `toDomain` / `toPersistence` privados |
+| Controller | Recibir → delegar UC → devolver |
+
+Si un método “ayuda a persistir/API” pero no es regla de negocio, **no** va en la entidad de dominio.
+
+## Prohibido (atajos típicos)
+
+- Mapear dominio→DTO en el **controller** (`private toResponse`, `new XxxDto()` a mano).
+- Devolver objetos planos desde el UC cuando ya existe **`XxxMapper.toResponse`**.
+- Serialización en dominio: `toSnapshot`, `toJson`, `toDto`, `toPersistence` en `*.domain.ts`.
+- Guardar en el dominio “objetos planos de persistencia” solo para ahorrarse el mapeo del repo.
+- Meter lógica de negocio en controller/infra.
+- Importar TypeORM / Nest HTTP en **domain**.
+- “Lo dejo así por el rebase / conflicto / urgencia / que pase el test” saltándose capas, SRP o la doc.
+
+## Obligatorio
+
+```typescript
+// ❌ BAD — serialización / snapshot en la entidad de dominio
+class Permission {
+  toGrantedSnapshot() { return { ...this.props }; } // persistencia, no negocio
+}
+
+// ✅ GOOD — dominio solo regla; repo/mapper serializan
+class Permission {
+  canBeRevokedFrom(roleAreaCode: number): boolean { /* regla */ }
+}
+// RoleRepositoryImpl.toPersistence: lee getters → JSONB
+// RoleMapper.toResponse: Permission → GrantedPermissionDto
+```
+
+```typescript
+// ❌ BAD — mapeo en controller
+async create(@Body() dto: CreateDto): Promise<ResponseDto> {
+  const out = await this.uc.execute(dto);
+  return this.toResponse(out);
+}
+
+// ✅ GOOD — como GetRoles / docs
+async create(@Body() dto: CreateDto): Promise<ResponseDto> {
+  return this.uc.execute(dto);
+}
+// en UseCaseImpl: return XxxMapper.toResponse(entity);
+```
+
+Si un rebase, conflicto o “quiero cerrar rápido” tienta a inlinear capas: **parar**, rearmar con la capa correcta (mapper / `toDomain`·`toPersistence` / regla en entity), y solo entonces seguir.

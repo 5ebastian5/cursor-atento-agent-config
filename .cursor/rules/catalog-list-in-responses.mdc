@@ -1,0 +1,53 @@
+---
+description: Catálogos read-only — shape en Output/ResponseDto, no en el puerto del repo
+globs: '**/domain/repositories/**/*.ts,**/domain/use-cases/**/*.ts,**/application/dtos/**/*response*.ts,**/application/mappers/**/*.ts'
+alwaysApply: true
+---
+
+# Catálogos de solo lectura — contrato en responses/output
+
+Review (DJimenez / areas): el shape `{ code, name }` de un listado HTTP **no** vive como `interface` en el puerto del repository.
+
+## Dónde va cada pieza
+
+| Pieza | Rol |
+|-------|-----|
+| `*ResponseDto` | Contrato HTTP / Swagger (`application/dtos/`) |
+| `*Output` (ítem) | Contrato del puerto del UC (`domain/use-cases/`) |
+| Domain entity / type en `entities/` | Solo si hay identidad + reglas o se reusa fuera del listado |
+| Puerto `*Repository` | Persistencia: `exists*`, `findNames*`, `findAll` → entidad de dominio o proyección mínima **sin** duplicar el DTO de response |
+
+## Prohibido (código nuevo)
+
+- `export interface Area` (u homólogo) **dentro de** `*.repository.ts` solo para tipar el GET del catálogo.
+- Copiar el patrón de `IdentityType` en el archivo del repo como plantilla de features nuevos.
+- Alias `export type GetXxxOutput = XxxOutput[]` (ver `use-case-output-naming.mdc`).
+
+```typescript
+// ❌ BAD — shape de response colgado del puerto de persistencia
+export interface Area { code: number; name: string; }
+export abstract class AreaRepository {
+  abstract findAll(): Promise<Area[]>;
+}
+export type GetAreasOutput = AreaOutput[];
+abstract execute(): Promise<GetAreasOutput>;
+
+// ✅ GOOD — como GetPermissions / GetRoleNames
+// AreaRepository.findAll(): Promise<{ code: number; name: string }[]>
+//   o entidad de dominio si el catálogo ya la tiene (Permission, Role)
+export interface AreaOutput { code: number; name: string; }
+abstract execute(): Promise<AreaOutput[]>;
+// AreaResponseDto en application/dtos/ + AreaMapper.toResponse
+```
+
+## Referencia correcta vs deuda
+
+- **Seguir:** `GetPermissionsUseCase` → `PermissionOutput[]`; `GetRoleNamesUseCase` → `RoleNameOutput[]`.
+- **No copiar para código nuevo:** `IdentityType` interface en `identity-type.repository.ts` (legado aceptado).
+- **No refactorizar IdentityType** por iniciativa (ver `naming.mdc`); solo si review/usuario lo pide.
+
+## Checklist antes de PR de catálogo
+
+1. ¿El type solo describe lo que serializa el GET? → `*ResponseDto` + `*Output`, no el `*.repository.ts`.
+2. ¿El UC lista ítems? → `Promise<ItemOutput[]>`, sin `type GetXOutput = ItemOutput[]`.
+3. ¿Copié IdentityType / un repo viejo? → parar y alinear a permisos/role-names.

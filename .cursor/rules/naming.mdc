@@ -1,0 +1,50 @@
+---
+description: Nombrado — qué y de qué dominio, no cómo; no renombrar lo ya publicado
+alwaysApply: true
+---
+
+# Nombrado
+
+Todo identificador nuevo responde **qué es**, **de qué parte del negocio** y **qué capacidad ofrece**, sin abrir el cuerpo.
+Aplica a variables, parámetros, constantes, tipos, clases, métodos, propiedades, enums, archivos y carpetas de feature.
+
+## 1. Qué, no cómo
+
+Prohibido que el nombre revele el mecanismo: `Paginated…`, `…Paginated`, `Cached…`, `Async…`, `Mapped…`, `WithJoin…`, `UsingQueryBuilder…`.
+
+```typescript
+// ❌ async findAllPaginated(page, limit): Promise<PaginatedEmployeeListResponseDto>
+// ✅ async findAll(page, limit): Promise<EmployeeListResponseDto>
+```
+
+Permitido: shared genérico (`PaginatedResultDto`, `toPaginationParams`), campos `page`/`limit`/`total`, sufijos de capa (`UseCase`, `Repository`, `Mapper`, `ResponseDto`, `Controller`).
+
+## 2. Específico de dominio
+
+Prohibido como sustantivo principal: `records`, `data`, `items`, `results`, `info`, `details`, `payload`, `entity`, `model`, `list`, `array`, `map`, `set`, `collection`, `temp`, `value`, `thing`, `ids` sin decir de qué, `extras`, `metadata`, `context`, `params` genérico, `input`/`output` como variable local, `handle`/`process`/`helper`/`utils` en métodos de dominio/application.
+
+Obligatorio:
+
+1. Sustantivo de dominio (`Request`, `Employee`, `ClientHistory`…).
+2. Calificador cuando hay ambigüedad (`FromHistory`, `ByIdentification`, `AssignedToRequest`).
+3. Mismo concepto → mismo nombre en UC, mapper y test.
+4. Iterador nombra la unidad (`request`, `historyEvent`); `row` solo en `toDomain`/`toPersistence` del repo impl.
+5. Locales ambiguos (`parent`, `child`) → calificar (`parentUnit`).
+
+```typescript
+// ❌ const records = await this.requestRepository.findByIdentification(id);
+// ✅ const requestsByClientIdentification = await this.requestRepository.findByIdentification(identification);
+```
+
+Excepciones: `i`/`j`/`index`; `props`/`dto` cuando la capa ya está clara.
+
+## 3. Nombres ya publicados
+
+- No renombrar identificadores ya usados en API, dominio o tests (`currentEmployeeId`, DTOs, ports) salvo pedido explícito o review.
+- Deuda aceptada (`Paginated*ResponseDto` y nombres históricos en `develop`): se pueden importar/extender; **no** crear nuevos con el anti-patrón ni refactorizar por iniciativa.
+
+## Checklist
+
+1. ¿Se completa «esto sirve para ___» con el nombre, sin leer el cuerpo?
+2. Si cambia la implementación, ¿el nombre quedaría mintiendo? → estaba acoplado al cómo.
+3. ¿Es nombre ya mergeado en API pública? → no tocar sin pedido.

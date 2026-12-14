@@ -1,0 +1,43 @@
+---
+description: Controllers — cada endpoint delega al UC; no encadenar handlers
+alwaysApply: true
+---
+
+# Controller — sin encadenar handlers
+
+Review (S3bstian / get-branches-by-client): *«no se puede llamar a un ep dentro de otro ep»*.
+
+## Obligatorio
+
+- Cada método HTTP del controller **solo** recibe → valida (pipes) → `useCase.execute(...)` → retorna.
+- Si hay alias de ruta (`GET /` y `GET /list`), **ambos** llaman al mismo UC de forma independiente.
+
+## Prohibido
+
+- Un handler que invoque otro handler del mismo (o de otro) controller (`return this.getBranches(...)`).
+- “Alias” que reutilice el método HTTP hermano en lugar del puerto del UC.
+- Lógica de negocio o mapeo dominio→DTO en el controller (ver `no-architecture-shortcuts`).
+
+```typescript
+// ❌ BAD — EP llama a EP
+async getBranchesList(clientId: string, q: PaginationQueryDto) {
+  return this.getBranches(clientId, q);
+}
+
+// ✅ GOOD — ambos al UC
+async getBranches(clientId: string, q: PaginationQueryDto) {
+  return this.getBranchesByClientUseCase.execute(clientId, q);
+}
+async getBranchesList(clientId: string, q: PaginationQueryDto) {
+  return this.getBranchesByClientUseCase.execute(clientId, q);
+}
+```
+
+## Preferencia de diseño
+
+Antes de duplicar un alias: confirmar si el FE necesita dos rutas. Si no, **una sola** ruta canónica.
+
+## Checklist
+
+1. ¿Algún handler hace `this.otroHandler(...)`? → romper y llamar al UC.
+2. ¿Hay dos EPs idénticos solo por alias? → justificar o eliminar uno.

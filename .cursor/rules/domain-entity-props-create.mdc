@@ -1,0 +1,63 @@
+---
+description: Un solo *Props; create Omite solo lo que el dominio defaulta (sin re-pedir)
+globs: '**/domain/entities/**/*.domain.ts'
+alwaysApply: true
+---
+
+# Domain entity — `*Props` y factory `create`
+
+## Obligatorio
+
+- **Una** interface `XxxProps` por entidad (estado completo para `reconstitute`).
+- `id` **no** va en `*Props` de entrada al `create`: lo genera el dominio (`randomUUID()`), como `Request` / `Deal` / `Client`.
+- `static create`: tipar con `Omit<XxxProps, …>` **solo** de campos que el dominio **fija o defaulta** (no los pide el caller, o los pide opcionales).
+  - Ciclo de vida: `'state'` / `'status'` (patrón `Request` / `ServiceType`).
+  - Nulls de nacimiento: `'dealId'`, `'invoiceNumber'`, `'invoiceDate'`, etc.
+- Si el caller puede mandar el default a veces: `Omit<Props, 'campo'> & { campo?: … }` y dentro `props.campo ?? null` (o el default).
+- No inventar `XxxCreateProps` / segunda interface casi idéntica.
+
+```typescript
+// ✅ GOOD — un Props; create sin state (Request / ServiceType)
+export interface ServiceTypeProps { /* … */ state: ServiceTypeState; }
+static create(props: Omit<ServiceTypeProps, 'state'>): ServiceType {
+  return new ServiceType(randomUUID(), { ...props, state: ServiceTypeState.ACTIVE });
+}
+
+// ✅ GOOD — omitir defaults de factura; lines sigue obligatorio del Props
+static create(
+  props: Omit<OrderProps, 'invoiceNumber' | 'invoiceDate'> & {
+    invoiceNumber?: string | null;
+    invoiceDate?: string | null;
+  },
+): Order { /* … ?? null */ }
+
+// ❌ BAD — segunda interface solo para quitar state
+export interface ServiceTypeCreateProps { /* mismos campos sin state */ }
+
+// ❌ BAD — Omit de un campo que se vuelve a exigir igual (ruido)
+Omit<OrderProps, 'lines' | 'invoiceNumber'> & { lines: OrderLine[]; … }
+```
+
+## Prohibido
+
+- `Omit`/`Pick` de un campo y **re-declararlo idéntico** en la intersección (no aporta; confunde).
+- Meter `id` en el input de `create` cuando el dominio lo genera.
+- Inventar `XxxCreateProps` paralelo al `*Props`.
+
+## Update (métodos de negocio)
+
+- Contrato **explícito** (`RequestFormDetailsUpdate`, etc.).
+- **Prohibido** `Omit`/`Pick` sobre `*Props` en update (ver `request-feature-review-lessons.mdc`).
+
+## Review / pre-pr
+
+- PR solo lectura del agregado + `create`/`reconstitute` sin callers → **no** hallazgo (scaffold del write). Ver `[no review]` en `.cursor/commands/pre-pr.md`.
+- PR que ya persiste → `create` con invariantes sí se exige (`docs/architecture/domain-layer/entity.md`).
+
+## Checklist
+
+1. ¿Hay más de un `*Props` en el mismo `*.domain.ts`? → unificar.
+2. ¿`Omit` solo saca lo que create defaulta/fija? ¿Sin re-pedir lo omitido igual?
+3. ¿`id` sale de `randomUUID()` en `create` y de argumento en `reconstitute`?
+4. ¿Update con Omit sobre Props? → no; interface propia.
+

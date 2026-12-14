@@ -1,0 +1,31 @@
+---
+description: Al persistir un agregado, la BD debe quedar igual que el estado del dominio (hijos incluidos)
+globs: "**/repositories/*.repository.impl.ts"
+alwaysApply: false
+---
+
+# Persistencia = agregado
+
+El `save` del repositorio materializa el agregado. Si la colección de hijos en dominio
+ya no incluye filas que siguen en BD, el estado persistido miente.
+
+## Obligatorio
+
+- Si el agregado **reemplaza** una colección de hijos (líneas, asociaciones N:M con tabla
+  propia, etc.), la impl deja en BD **solo** lo que el dominio tiene ahora.
+- Borrar lo que ya no está + guardar lo actual; si hay unique compuesto o riesgo de
+  insert-before-delete, hacerlo en la **misma transacción**.
+- Patrón de referencia en el repo: delete de hijos por id de padre y luego `save` del
+  agregado (como líneas de deal).
+
+## Prohibido
+
+- Confiar solo en `cascade` / `orphanedRowAction` “porque TypeORM debería”.
+- `repository.save(toPersistence(aggregate))` cuando eso puede dejar huérfanos o chocar
+  unique al reinsertar la misma clave de negocio con otro id de fila.
+
+## Checklist
+
+1. ¿El dominio reemplazó hijos? → ¿la BD refleja exactamente esa colección?
+2. ¿Hay unique en (padre, hijo|código)? → ¿delete antes de insert en la misma tx?
+3. ¿Un fallo a mitad deja huérfanos o duplicados? → una sola transacción.

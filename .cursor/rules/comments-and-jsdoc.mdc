@@ -1,0 +1,37 @@
+---
+description: Comentarios y JSDoc — contrato en el puerto, sin relleno en impl
+alwaysApply: true
+---
+
+# Comentarios y JSDoc
+
+Un comentario aclara comportamiento **no obvio** del código. El contrato se documenta en el **puerto**; la impl no lleva relleno.
+
+## Puertos (`domain/use-cases/*.use-case.ts`, `domain/repositories/*.repository.ts`)
+
+- JSDoc corto en la clase / método abstracto cuando aclara un contrato **no visible en la firma**: qué valida, defaults, qué lanza, `null` vs throw, paginación/orden, upsert, filtros especiales.
+- Referencia: `BranchRepository`.
+- Puerto nuevo (o tocado en review) sin JSDoc de contrato en métodos no triviales → falta.
+- Campos de `*Input` / `*Output`: sin comentario si el nombre ya basta.
+
+## Nombre vs JSDoc
+
+- Parámetro ambiguo (dos conceptos del mismo tipo en la firma, p. ej. dos países) → **renombrar** (`expectedCountryId`) o JSDoc corto de rol.
+
+## Impl (`*.use-case.impl.ts`, `*.repository.impl.ts`)
+
+- **Prohibido** JSDoc/`@param`/`@returns` que repiten el método (`findById`, `save`, `toDomain`, `toPersistence`) o narran orquestación obvia, joins, orderBy, mapeos campo a campo.
+- Permitido solo: workaround (BD, bug TypeORM), invariante rara, side-effect oculto.
+- Si el comentario de relleno nació en un PR anterior de una cadena: quitarlo ahí y rebasar las hijas.
+
+## Prohibido (en todo el código)
+
+- JSDoc vacío («Puerto de…», `@param countryId El id del país`).
+- Comentarios acoplados a Notion, tickets, handoffs, pasos de implementación o «por qué se hizo en la tarea». El comentario describe **qué hace la pieza**, no el proceso.
+- Mover comentarios de contrato del puerto a la impl.
+
+## Checklist
+
+1. ¿Un caller entiende retorno / `null` / throws sin abrir la impl? → OK.
+2. ¿El comentario solo repite el identificador? → borrar o reescribir.
+3. ¿Está en la impl y no es workaround/invariante rara? → mover al puerto o borrar.

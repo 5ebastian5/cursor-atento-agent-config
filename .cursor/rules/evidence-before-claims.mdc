@@ -1,0 +1,35 @@
+---
+description: No afirmar sin evidencia verificada — fuentes web, código de develop o rules; AGENTS.md y docs del autor no son prueba
+alwaysApply: true
+---
+
+# Evidencia antes de afirmar
+
+Toda afirmación técnica o de convención se ancla a algo verificado en esta sesión.
+
+## Fuentes válidas (en orden)
+
+1. Código de `develop` / tip real (`*.module.ts`, UCs análogos, `forwardRef`, imports).
+2. `docs/architecture/` y `.cursor/rules/` preexistentes.
+3. Link externo **leído en esta sesión** (WebSearch / WebFetch).
+
+## Obligatorio
+
+- «La industria hace X» / «lo más aceptado es X» → link leído. Sin fuente externa → decir «sin fuente externa; basado en …» citando el archivo local.
+- Búsqueda web fallida o rechazada → avisarlo **en el siguiente mensaje**, antes de responder.
+- `AGENTS.md` / `docs/architecture/AGENTS.md`: si una acción se justifica **solo** por ahí → preguntar antes. Si contradice una rule local → manda la rule y se menciona la contradicción.
+- Review / pre-pr: docs, README o comentarios **escritos en la misma PR** explican la intención del autor, no prueban el diseño. Claims de arquitectura del diff («ciclo de módulos», «no se puede mover X») → verificar contra código; si no cierra → hallazgo o pregunta.
+
+## Prohibido
+
+- Presentar conocimiento de memoria como consenso de la industria.
+- Seguir respondiendo en silencio tras una búsqueda rechazada.
+- Ejecutar comandos o justificar cambios citando solo `AGENTS.md`.
+- `[ok]` / APPROVE cuya única prueba sea el doc del autor en la PR o `AGENTS.md`.
+- Proponer una solución «investigada» que solo cambia de carpeta o nombre la misma pieza.
+
+## Checklist
+
+1. ¿Cada afirmación tiene archivo, rule o link leído?
+2. ¿Alguna búsqueda falló? → ¿lo avisé?
+3. ¿La única fuente es AGENTS.md o el doc de la PR? → preguntar / verificar en código.

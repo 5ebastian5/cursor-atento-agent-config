@@ -1,0 +1,49 @@
+---
+description: Decidir si un VO, helper o pieza nueva debe existir, y cómo se escribe un helper
+alwaysApply: true
+---
+
+# Pieza nueva (VO / helper) — ¿debe existir? y cómo
+
+Contrato de helpers: `docs/architecture/application-layer/helpers.md`.
+Un VO o helper nuevo es la **última** opción. Antes de proponerlo hay que demostrar que lo existente no alcanza.
+
+## 1. ¿Debe existir? — investigación obligatoria (en este orden)
+
+1. **¿Quién lo usa?** `rg` de los callers reales. Contar cuántos agregados/UCs necesitan la regla **hoy**.
+2. **¿Ya lo garantiza el tipo?** En los otros agregados, ¿los campos son obligatorios (`number`, no `?`)? Entonces no hay nada que centralizar.
+3. **¿Es invariante de un agregado sin consultar BD?** → método privado en **esa** entidad (`create` / `change*`) con su excepción en su feature.
+4. **¿Necesita BD?** → reutilizar helpers/puertos existentes (`assertUnitBelongsToCountry`, `find*`) desde un método privado del UC.
+5. **¿Cuántos callers?** 1–2 → privado en el UC. Solo con **más de 2** UCs que comparten consultas a repo + dominio → `application/helpers/`.
+6. **¿Entrypoint HTTP?** → Use case Nest; nunca UC→UC.
+7. **VO** solo si el mismo valor + regla lo usan **≥2 agregados hoy** con el mismo significado, o tiene comportamiento propio más allá de envolver campos.
+
+### Al recomendar
+
+- Mostrar la evidencia de los pasos (archivos/símbolos), no solo la conclusión.
+- Si se propone VO/helper: decir **qué alternativa sin pieza nueva se descartó y por qué**.
+- Evidencia incompleta → decir «no investigado aún» y preguntar; **no** recomendar la pieza.
+
+## 2. Cómo se escribe un helper
+
+- **Primer(os) arg(s)** = instancia del puerto que el UC ya inyectó (`locationRepository`, …).
+- En el helper: `import type { XxxRepository }` (solo tipo).
+- El UC: `await helper(this.xxxRepository, …)`.
+- Asserts y excepciones viven en el helper/UC, no en el puerto ni en la impl del repo (`repository-returns-data-not-outcomes.mdc`).
+
+## Prohibido
+
+- Proponer VO/helper como «única solución» sin haber recorrido los pasos.
+- Abstracciones para un solo usuario «por si mañana otro lo necesita».
+- Pulir una pieza (props inline, mover de carpeta, renombrar) sin antes cuestionar si debe existir.
+- Mover una invariante de agregado a otro feature solo para «reutilizarla».
+- Helper `@Injectable()` Nest solo para «no pasar el repo», salvo decisión explícita del equipo.
+- Importar `*.repository.impl` desde application.
+
+## Checklist
+
+1. ¿Conté callers y revisé los tipos en los demás agregados?
+2. ¿Probé primero entidad → privado en UC → helper existente?
+3. ¿La recomendación nombra la alternativa descartada?
+4. ¿Estoy puliendo una pieza cuya existencia nunca cuestioné? → volver al paso 1.
+5. Si es helper: ¿recibe el puerto por parámetro con `import type`?

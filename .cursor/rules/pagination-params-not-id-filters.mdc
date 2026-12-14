@@ -1,0 +1,83 @@
+---
+description: Paginación aparte de filtros; UC como GetProducts; sin Input extends Pagination
+alwaysApply: true
+---
+
+# Paginación — repo, UC y HTTP
+
+Review (S3bstian / get-branches-by-client) + listados con search + patrón `GetProducts`.
+
+## Obligatorio — repository (domain)
+
+- Paginación: argumento `pagination: PaginationQueryDto` (o `pagination?`).
+- Filtros de negocio en un tipo `*Filters` / `*ListFilters` en el **mismo archivo** que la proyección (`domain/repositories/response/`), **sin** extender `PaginationQueryDto`.
+- Id de ruta (`clientId`, …) como argumento propio, nunca dentro de la paginación.
+
+```typescript
+// ✅ GOOD — GetProducts / GetOrders
+abstract findPage(
+  filters: ProductListFilters,
+  pagination: PaginationQueryDto,
+): Promise<PaginatedResultDto<ProductListRecord>>;
+
+abstract findAll(
+  pagination: PaginationQueryDto,
+  filters: OrderListFilters,
+): Promise<PaginatedResultDto<OrderListItem>>;
+```
+
+## Obligatorio — use case (domain port)
+
+- `execute(pagination, filters)` (o filtros sueltos si son 1–2), **no** `execute(input)` donde `input extends PaginationQueryDto`.
+- El UC reutiliza el tipo de filtros de la proyección; **no** declara otro `GetXxxInput` que mezcle page/limit + filtros.
+- Retorno de listado paginado: `Promise<PaginatedResultDto<…>>` **en la firma**, sin alias vacío `export type GetXxxOutput = PaginatedResultDto<…>` (ver `use-case-output-naming.mdc`).
+- Referencia: `GetProductsUseCase`.
+
+```typescript
+// ✅ GOOD
+abstract execute(
+  pagination: PaginationQueryDto,
+  filters: OrderListFilters,
+): Promise<PaginatedResultDto<OrderListItem>>;
+
+// ❌ BAD — deuda GetClientsInput / GetOrdersInput (no copiar)
+export interface GetOrdersInput extends PaginationQueryDto {
+  search?: string;
+}
+```
+
+## Application (HTTP) — distinto
+
+- `GetXxxQueryDto extends PaginationQueryDto` con filtros opcionales: **OK** (contrato query + Swagger).
+- Controller: `const { page, limit, ...filters } = query;` → `uc.execute({ page, limit }, filters)` (patrón `ProductController.findAll`).
+
+## Caso de uso → repositorio
+
+- Pasar `pagination` tal cual al repo.
+- Reconstruir `{ page, limit }` **solo** al separar del QueryDto HTTP en el controller (o si el objeto trae campos que no deben viajar como paginación).
+
+## Prohibido (código nuevo)
+
+```typescript
+// ❌ BAD — Filters/Input de repo o UC que extiende PaginationQueryDto
+export interface RoleFilters extends PaginationQueryDto {
+  search?: string;
+}
+export interface GetClientsInput extends PaginationQueryDto { … }
+
+// ❌ BAD — id de ruta colgado de la paginación
+export interface BranchFilters extends PaginationQueryDto {
+  clientId: string;
+}
+```
+
+## Deuda — no copiar
+
+`ClientFilters` / `RequestFilters` / `GetClientsInput` / `GetRolesInput` / `GetEmployeesInput` / `GetRequestsInput` en **develop**: no usar como plantilla. Corregir al tocar la feature.
+
+## Checklist
+
+1. ¿Repo? → `pagination` + `*Filters` (sin extends Pagination).
+2. ¿UC? → `execute(pagination, filters)`; sin `GetXxxInput extends Pagination`.
+3. ¿Query DTO HTTP? → `extends PaginationQueryDto` OK; controller separa page/limit.
+4. ¿Alias `GetXxxOutput = PaginatedResultDto<…>`? → no; tipar el `Promise` directo.

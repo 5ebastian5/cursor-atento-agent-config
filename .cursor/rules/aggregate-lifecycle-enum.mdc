@@ -1,0 +1,43 @@
+---
+description: Enum status/state — ActiveInactiveStatus shared o enum propio si hay más estados
+globs: '**/domain/value-objects/**/*.ts,**/domain/entities/**/*.ts'
+alwaysApply: true
+---
+
+# Enum de ciclo de vida
+
+## Obligatorio
+
+1. Si el recurso solo tiene **ACTIVO / INACTIVO** → usar `ActiveInactiveStatus` de `shared/domain/value-objects/`.
+2. Si el recurso tiene **más** estados (p. ej. `EmployeeState` con `ELIMINADO`, `RequestState`) → enum propio en `domain/value-objects/` del feature.
+3. Nombre del enum propio = recurso + `Status` o `State` según la propiedad de dominio.
+
+## Prohibido
+
+- Crear otro enum local solo con `ACTIVE`/`INACTIVE` cuando ya existe `ActiveInactiveStatus`.
+- Usar `ActiveInactiveStatus` en agregados con estados adicionales.
+- Reusar el enum de otro agregado ajeno (p. ej. importar `EmployeeState` en Branch).
+
+```typescript
+// ❌ BAD — enum local duplicado solo ACTIVO/INACTIVO
+export enum ServiceStatus {
+  ACTIVE = 'ACTIVO',
+  INACTIVE = 'INACTIVO',
+}
+
+// ✅ GOOD — shared
+import { ActiveInactiveStatus } from '@shared/domain/value-objects/active-inactive-status.enum';
+status: ActiveInactiveStatus;
+
+// ✅ GOOD — enum propio porque hay más estados
+export enum EmployeeState {
+  ACTIVE = 'ACTIVO',
+  INACTIVE = 'INACTIVO',
+  DELETED = 'ELIMINADO',
+}
+```
+
+## Checklist
+
+1. ¿Solo ACTIVO/INACTIVO? → `ActiveInactiveStatus`.
+2. ¿Hay otros literales? → enum del agregado, no el shared.

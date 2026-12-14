@@ -1,0 +1,37 @@
+---
+description: Ante lección de review/convención, proponer rule y pedir OK antes de escribirla
+alwaysApply: true
+---
+
+# Review → propuesta de rule
+
+Cuando el agente vea una **lección reutilizable** (comentario de PR, hallazgo de `/pre-pr`, corrección repetida, decisión de convención del equipo), no solo aplicarla una vez: **proponer** una rule en `.cursor/rules/`.
+
+## Qué cuenta como lección
+
+- Convención de capas, naming, DTOs/Output, comentarios, migraciones, ramas, permisos, etc.
+- “De ahora en adelante…” / “no volver a…” / patrón que ya está en otra rule del repo.
+- Comentario de reviewer que fija un invariante del proyecto.
+
+## Qué no convertir
+
+- Fix puntual de un bug o typo sin regla general.
+- Preferencia estética de una sola línea sin criterio reutilizable.
+- Algo que **ya** cubre una rule existente → citar esa rule; no duplicar.
+
+## Flujo (obligatorio)
+
+1. Detectar la lección.
+2. Mostrar **propuesta** breve:
+   - nombre sugerido del archivo (`algo-descriptivo.mdc`)
+   - `alwaysApply` vs `globs`
+   - borrador: Obligatorio / Prohibido / Checklist (estilo rules actuales)
+3. Preguntar: **¿Creo la rule?**
+4. **Solo si el usuario aprueba** → escribir `.cursor/rules/<nombre>.mdc`.
+5. Si rechaza → seguir el fix en código sin crear archivo.
+
+## Hard stops
+
+- No escribir ni sobrescribir rules sin OK explícito.
+- No meter Notion, tickets ni “por qué en esta tarea” en el cuerpo de la rule (solo el invariante).
+- Una lección = una rule enfocada (SRP); no mezclar temas.

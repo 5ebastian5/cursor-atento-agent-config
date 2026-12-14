@@ -1,0 +1,49 @@
+---
+description: Use cases que escriben en 2 o más repositorios lo hacen dentro del UnitOfWork del feature (una transacción)
+alwaysApply: true
+---
+
+# Escrituras múltiples — `*UnitOfWork` obligatorio
+
+Si un use case persiste en **≥2 repositorios**, un fallo a mitad deja la BD inconsistente
+(p. ej. rol actualizado sin su registro de historial). Patrón del repo:
+`EmployeeUnitOfWork`, `RequestUnitOfWork`, `ClientUnitOfWork`, `RoleUnitOfWork`.
+
+## Obligatorio
+
+- Escrituras en ≥2 repos (entidad + audit/historial, padre + hijos) van dentro de
+  `this.unitOfWork.runInTransaction(async (repos) => { ... })`, usando **los repos de `repos`**.
+- Lecturas dentro o fuera de la transacción: ambas son válidas (patrón `UpdateDeal`, `AssignRequest`); no es hallazgo de review. Si se lee dentro, usar los repos de `repos`.
+- Si el feature no tiene UoW: crear puerto `XxxUnitOfWork` en `domain/repositories/` +
+  `XxxUnitOfWorkImpl` en `infrastructure/repositories/` (`dataSource.transaction` + repos impl
+  construidos con `manager.getRepository(...)`) + provider en el módulo.
+- Spec del UC: mocks de repos transaccionales **distintos** de los inyectados fuera, y un caso
+  donde falla la 2ª escritura (el error se propaga, una sola transacción).
+
+```typescript
+// ❌ BAD — dos saves sueltos: si falla el audit, el rol queda cambiado sin historial
+await this.roleRepository.save(role);
+await this.permissionAuditRepository.save(permissionAudit);
+
+// ✅ GOOD — una transacción
+await this.unitOfWork.runInTransaction(async (repos) => {
+  await repos.roleRepository.save(role);
+  if (permissionAudit) {
+    await repos.permissionAuditRepository.save(permissionAudit);
+  }
+});
+```
+
+## Prohibido
+
+- `save`/`delete` consecutivos en repos distintos fuera de una transacción.
+- Persistir el audit/historial dentro del `save` de otro repositorio para «hacerlo atómico».
+- Abrir transacciones con `DataSource`/`EntityManager` en application o domain.
+- Llamadas externas (Firebase, email) **dentro** de la transacción; van antes o después según
+  qué estado debe quedar si fallan.
+
+## Checklist
+
+1. ¿El UC escribe en más de un repo? → `runInTransaction`.
+2. ¿Qué queda en BD si falla la 2ª escritura? → nada a medias.
+3. ¿El spec cubre ese fallo?

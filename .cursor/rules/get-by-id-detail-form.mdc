@@ -1,0 +1,32 @@
+---
+description: GET by id para precarga de formulario — patrón cliente/sucursal (PR 183)
+alwaysApply: true
+---
+
+# GET by id (detalle de formulario)
+
+Patrón de referencia: `GetClientById` / `GetBranchById`.
+
+## Capas
+
+| Pieza | Rol |
+|-------|-----|
+| `*DetailItem` en `domain/repositories/response/` | Proyección del puerto del repo (`findDetailById`) |
+| `GetXxxByIdOutput` en el puerto del UC | Contrato de éxito del caso de uso |
+| `GetXxxByIdResponseDto` | Contrato HTTP / Swagger |
+| `XxxDetailMapper.toResponse` | Única transformación proyección → ResponseDto |
+| Controller | Recibe `ParseUUIDPipe` → delega UC → devuelve |
+
+Tener `*DetailItem` y `GetXxxByIdOutput` con el mismo shape **es habitual** en este flujo (como cliente). No exigir unificarlos ni forzar `findById` + entidad de dominio solo porque los campos coincidan.
+
+El mapper puede tipar `GetXxxByIdOutput | XxxDetailItem` cuando ambos shapes son el del formulario.
+
+## Permiso
+
+Si el GET alimenta el formulario de edición, el permiso suele ser el de **editar** el recurso (p. ej. `EDITAR_SUCURSAL`), alineado a `EDITAR_CLIENTE` en cliente — no inventar un VER distinto salvo que la tarea lo pida.
+
+## Checklist
+
+1. ¿Controller fino + UC orquesta + mapper a ResponseDto?
+2. ¿Output del UC y ResponseDto separados (no mapear en controller)?
+3. ¿`findDetailById` documenta el contrato real (`null` si no hay), sin inventar “relaciones” si no hay join?

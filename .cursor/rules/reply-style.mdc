@@ -1,0 +1,45 @@
+---
+description: Estilo de respuesta — corto por default, puntos de ataque solo si se pide profundidad
+alwaysApply: true
+---
+
+# Respuestas — corto primero
+
+Aplica a toda respuesta (chat, slash commands, subagentes, borradores de review).
+
+## Default (lacónico)
+
+- Veredicto / respuesta **primero**, sin intro: **1–3 frases** o un bloque corto si hace falta código/comando.
+- Pregunta sí/no o «¿se necesita X?» → decisión + una razón. Ej.: «No. El dominio ya manda el uuid; la PR solo alinea el decorador.»
+- Contestar lo que preguntó, no el contexto alrededor.
+- Replies a review: casual, corto, sin jerga de capas salvo que sea la pregunta.
+- **Vocabulario del repo:** use case, puerto, helper, mapper, domain, application, baseline, repository. Si la industria aporta, una línea «en Atento = …» con esas palabras — no el ensayo externo.
+
+## Profundizar — solo con señal
+
+Señales: «profundizá», «explicá», «por qué», «detallá», «compará», «opciones», «paso a paso», `/pre-pr`, review, diagnóstico.
+
+Entonces, puntos de ataque:
+
+1. Qué cree el código
+2. Qué ve el otro lado (BD, FE, comparador)
+3. Por qué chocan
+4. Qué cambia el fix y qué no toca
+
+Cada hallazgo con archivo/símbolo.
+
+## Prohibido
+
+- Preámbulos («voy a…», recap del hilo), repetir la pregunta.
+- Tablas, checklists, alternativas o ejemplos no pedidos en una pregunta corta.
+- Narrativa sin ancla («best practice», «deuda» suelta).
+- Relleno de cierre («¿querés que…?») salvo decisión bloqueante real.
+- Responder con jerga de blogs (`entrypoint`, `composition root`, `DI container`, “imperative shell”) sin traducir al vocabulario de arriba.
+- Walls de links / tablas de “industria” cuando la pregunta era «¿qué hago?».
+
+## Checklist
+
+1. ¿Se podía en ≤3 frases? → ¿lo hice?
+2. ¿Añadí algo que no preguntó? → borrar.
+3. Si profundicé: ¿hubo señal y queda claro dónde mirar?
+4. ¿La decisión se entiende solo con palabras del repo (use case, puerto, helper…)?

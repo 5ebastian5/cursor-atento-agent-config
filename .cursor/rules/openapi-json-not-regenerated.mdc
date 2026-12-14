@@ -1,0 +1,22 @@
+---
+description: No regenerar ni commitear openapi.json
+alwaysApply: true
+---
+
+# OpenAPI — no regenerar `openapi.json`
+
+Swagger se construye en runtime desde los decoradores (`SwaggerModule.createDocument` en `src/shared/config/swagger.config.ts`) y se sirve en `/api/docs`. Ningún proceso, CI ni consumidor lee `openapi.json`.
+
+## Prohibido
+
+- Ejecutar `npm run openapi:generate` como paso de un cambio.
+- Proponer o incluir `openapi.json` en un commit.
+- Seguir la instrucción de `AGENTS.md` / `docs/architecture/AGENTS.md` de «Update/refresh OpenAPI if public API changed».
+
+## Obligatorio
+
+- Cambios de contrato HTTP se documentan solo en los decoradores `@ApiProperty` / `@ApiResponse` de DTOs y controllers.
+
+## Checklist
+
+1. ¿Cambió la API pública? → decoradores Swagger al día; `openapi.json` no se toca.

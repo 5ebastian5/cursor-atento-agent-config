@@ -1,0 +1,32 @@
+---
+description: Convenciones auth/employee y mappers (review Atento)
+globs: src/feature/employee-feature/**/*.ts
+alwaysApply: false
+---
+
+# Employee feature — convenciones de review
+
+Antes de tocar auth/employee, leer `docs/architecture/` (mappers, use-cases, controllers).
+
+## Nomenclatura
+
+- Dominio y API: **employee**, no `user` (params, variables, comentarios).
+- Excepción de infra compartida: tipos existentes (`AuthenticatedUser`, `CurrentUser`) no renombrar a la ligera.
+
+## Mappers
+
+- Método: **`toResponse`**, nunca `toOutput` / `toDto`.
+- Retorno: instancia del **ResponseDto** (`new LoginResponseDto()` + props), no objeto plano ni tipo `*Output` intermedio.
+- Ver `docs/architecture/application-layer/mappers.md`.
+
+## Login / person
+
+- Devolver campos de **person tal cual** (`firstName`, `middleName`, `surname`, `secondSurname`).
+- No armar nombre display (`buildDisplayName`, `name` concatenado).
+- Permisos: hasta el catálogo real, documentar con `TODO` en use case/mapper; no inventar catálogo.
+
+## Controller
+
+- Sin JSDoc/comentarios de clase redundantes.
+- Tipar respuesta con el ResponseDto; el use case/mapper ya produce ese DTO.
+- **Nunca** mapear en el controller: sin `private toResponse`, sin `new RoleResponseDto()` aquí. Ver regla `no-architecture-shortcuts`.

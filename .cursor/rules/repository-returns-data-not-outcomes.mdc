@@ -1,0 +1,25 @@
+---
+description: Puerto de repository devuelve datos/proyecciones, no clasificaciones de negocio ni throws de dominio
+alwaysApply: true
+---
+
+# Repository — datos, no outcomes de validación
+
+Review (location assert / PR299): el repo **persiste y lee**; no decide “país faltante vs unidad vs mismatch”.
+
+## Obligatorio
+
+- Métodos `find*` / `exists*` / proyecciones: `entity | null`, listas, o shapes de **hechos** (`{ countryExists: boolean; unit: … | null }`).
+- Excepciones de dominio (`*NotFoundException`, `*NotInCountryException`, …) las lanza el **UC** o un `application/helpers/` que orquesta.
+
+## Prohibido
+
+- Union tipada de **estados de validación** en el puerto (`status: 'ok' | 'country_missing' | …`).
+- Métodos `assert*` / `validate*` en `*.repository.ts` o `*.repository.impl.ts` que orquesten finds + throws (eso es UC/helper).
+- Meter la regla de negocio solo en la impl del repo.
+
+## Checklist
+
+1. ¿El retorno nombra un outcome de negocio? → sacar al helper/UC; dejar hechos crudos.
+2. ¿El método se llama `assert…`? → no es repo.
+3. ¿Quién lanza DomainException? → application/domain caller, no TypeORM impl.

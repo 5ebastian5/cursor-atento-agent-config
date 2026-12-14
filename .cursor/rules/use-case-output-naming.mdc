@@ -1,0 +1,70 @@
+---
+description: Salida de use case se nombra *Output; un Output por UC (sin acoplar a create)
+globs: '**/domain/use-cases/**/*.ts'
+alwaysApply: true
+---
+
+# Use case — tipo de salida `*Output`
+
+Patrón del repo (`CreateEmployeeOutput`, `LoginOutput`, `CreateRoleOutput`).
+
+## Obligatorio
+
+El tipo de **éxito** del puerto termina en `Output` (no `Resolved` / `Result` / `Response` como sustantivo).
+
+| Caso | Nombre |
+|------|--------|
+| Operación create / update / get-by-id | `{UseCaseSinSufijo}Output` — ej. `CreateRoleOutput`, `GetRoleByIdOutput`, `UpdateRoleOutput` |
+| Listado de ítems de catálogo | `{Recurso}Output` + `Promise<{Recurso}Output[]>` — ej. `PermissionOutput[]` |
+| Listado paginado | `Promise<PaginatedResultDto<{Recurso}ListItemOutput>>` **en la firma**. El ítem es un `*Output` del **puerto del UC**, no el `*ListItem` / `*Record` del repo. Referencia: `GetProductsUseCase` → `ProductListItemOutput` |
+
+## Prohibido
+
+- Colgar un `XxxOutput` genérico en `create-*.use-case.ts` e **importarlo** desde get/update/list.
+- Un solo `Output` compartido entre UCs CRUD solo “para no duplicar campos”.
+- `Resolved…`, `Result…`, `Response…` como sustantivo del tipo de puerto.
+- **`export type GetXxxOutput = XxxOutput[]`** — alias vacío; tipar `Promise<XxxOutput[]>`.
+- **`export type GetXxxOutput = PaginatedResultDto<…>`** — alias vacío; tipar `Promise<PaginatedResultDto<…>>` directo.
+- **Devolver en el puerto del UC el `*ListItem` / `*Record` del repo** (`Promise<PaginatedResultDto<OrderListItem>>`). Aunque los campos coincidan hoy, el contrato del UC no es la proyección de persistencia. Tampoco vale `export type OrderListItemOutput = OrderListItem`.
+- Copiar **GetClients** / **GetRequests** / **GetOrders** (si aún tipan el `*ListItem` del repo) como plantilla de código nuevo.
+
+```typescript
+// ❌ BAD — get/update acoplados al puerto de create
+export interface RoleOutput { ... } // en create-role.use-case.ts
+import type { RoleOutput } from './create-role.use-case';
+
+// ❌ BAD — alias vacío o Output = proyección del repo
+export type GetOrdersOutput = PaginatedResultDto<OrderListItem>;
+abstract execute(...): Promise<PaginatedResultDto<OrderListItem>>;
+
+// ✅ GOOD — cada UC declara su Output (aunque el shape coincida)
+export interface CreateRoleOutput { ... }
+export interface GetRoleByIdOutput { ... }
+export interface UpdateRoleOutput { ... }
+
+// ✅ GOOD — listado paginado (GetProducts)
+export interface ProductListItemOutput { /* campos del caso de uso */ }
+abstract execute(
+  pagination: PaginationQueryDto,
+  filters: ProductListFilters,
+): Promise<PaginatedResultDto<ProductListItemOutput>>;
+// Impl: mapear ProductListRecord → ProductListItemOutput (mapper)
+```
+
+`PaginatedResultDto` de `@shared/application/pagination/` **sí** es el wrapper compartido (no inventar otro `Paginated*` de feature en el puerto del UC). El ResponseDto HTTP de listado (`PaginatedOrderListResponseDto`) vive en application para Swagger.
+
+## Excepción acotada
+
+Reutilizar un `*Output` **solo** si ya existe un contrato de detalle compartido a propósito (ej. `RequestDetailOutput` en get y update) y **no** vive en el archivo `create-*.use-case.ts`.
+
+## Deuda — no copiar
+
+`GetClients` / `GetRequests` (y listados viejos) que tipan `PaginatedResultDto<*ListItem>` del repo: legado. Código nuevo → `GetProducts`.
+
+## Checklist
+
+1. ¿CRUD create/get/update? → un `*Output` por puerto, sin import desde create.
+2. ¿Catálogo list-only? → `{Recurso}Output[]` en el UC de listado.
+3. ¿Listado paginado? → `Promise<PaginatedResultDto<*ListItemOutput>>` sin alias `GetXxxOutput` y **sin** `*ListItem` del repo en la firma.
+4. ¿Nombre adjetivo (`Resolved…`)? → renombrar a `*Output`.
+5. ¿El `execute` importa un tipo de `repositories/response/` como retorno? → sacar a `*Output` en el puerto del UC + map en la impl.

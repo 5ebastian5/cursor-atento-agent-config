@@ -1,0 +1,32 @@
+---
+description: Elegir el status HTTP / DomainException según la clase de fallo, no por default
+alwaysApply: true
+---
+
+# Status HTTP — semántica, no costumbre
+
+El número que devolvés (o el de `DomainException`) comunica **qué clase de fallo** es
+para el cliente. Elegirlo a propósito.
+
+## Obligatorio
+
+| Código | Cuándo |
+|--------|--------|
+| **400** | El request es inválido en sí (faltan datos, formato/tipo incorrecto, regla de forma) |
+| **404** | El recurso pedido **no existe** |
+| **409** | El request está bien formado, pero **choca con el estado actual** (duplicado, ya asociado, transición imposible por estado) |
+
+- Al crear/tocar una `DomainException`, revisar que el status coincida con esa tabla.
+- Si el cliente reintenta **el mismo** request válido y sigue fallando por estado → casi seguro **409**, no 400.
+
+## Prohibido
+
+- Tirar **400** “porque es error de negocio” sin distinguir validación vs conflicto.
+- Copiar el status de otra excepción del archivo sin releer el significado.
+- Inventar códigos raros cuando 400 / 404 / 409 ya cubren el caso.
+
+## Checklist
+
+1. ¿El body/params están mal? → 400.
+2. ¿No hay fila / id desconocido? → 404.
+3. ¿Existe y el problema es el estado o la unicidad? → 409.

@@ -1,0 +1,42 @@
+---
+description: Entidades de dominio — getters + change* (estilo Branch)
+globs: src/feature/**/domain/entities/*.domain.ts
+alwaysApply: false
+---
+
+# Dominio — getters y change*
+
+Patrón del repo (`Branch`, `Person` parcial): entidad con `private props`, **getters** y métodos **`change*`** / verbos de negocio para mutar.
+
+## Obligatorio en entidades nuevas
+
+1. Lectura: getters sobre `props` (no exponer `props` público).
+2. Escritura: un método por campo o grupo coherente (`changeEmail`, `changeLocation(countryId, unitId)`).
+3. Reglas de negocio en el método (`assertNotFinalized`, invariantes) o en verbos de dominio (`assignTo`, `startQuoting`).
+4. Update PATCH parcial: el **UC** aplica solo campos `!== undefined`; la entidad no recibe blobs `updateDetails` salvo excepción acordada.
+
+## Prohibido en entidades nuevas
+
+- `updateDetails(data: Omit<RequestProps, …>)` o contratos derivados de `*Props` completos.
+- Setters genéricos (`setName`) sin verbo de dominio.
+- Serialización API/persistencia en la entidad (`toDto`, `toPersistence`).
+
+## Excepciones (OK sin change*)
+
+- Value objects inmutables.
+- Entidades de solo lectura / proyección.
+- Legado ya mergeado en `develop` — no refactor por iniciativa.
+- Operación atómica explícita acordada en review (p. ej. un solo `updateDetails` documentado).
+
+## Ejemplo
+
+```typescript
+// ✅ GOOD — estilo Branch
+changeEmail(email: string): void {
+  this.assertEditable();
+  this.props.email = email;
+}
+
+// ❌ BAD — blob opaco
+updateDetails(data: Partial<BranchProps>): void { ... }
+```
