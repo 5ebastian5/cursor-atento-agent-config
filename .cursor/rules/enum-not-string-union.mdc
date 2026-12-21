@@ -1,0 +1,32 @@
+---
+description: No duplicar un enum con union de strings; tipar con el VO/enum existente
+alwaysApply: true
+---
+
+# Enum existente, no union de strings
+
+Cuando el dominio ya fija un conjunto cerrado (`DealState`, `ActiveInactiveStatus`, `QuotationVersionStatus`, etc.), tipar con ese enum. Una union `'A' | 'B'` que copia sus valores se desincroniza.
+
+## Obligatorio
+
+- Antes de escribir `'FOO' | 'BAR'` (o literales sueltos en una firma): `rg` del concepto y de `enum` / value object en el feature o `shared/domain/value-objects/`.
+- Si existe el enum → usarlo en DTOs, `*Input`/`*Output`, fixtures y specs.
+- Mismo feature → importar de `domain/value-objects/...` (o shared si es `ActiveInactiveStatus`).
+- Cross-feature: no importar `domain/` ajeno solo para el enum; usar el contrato ya exportado del feature dueño o el shared.
+
+## Prohibido
+
+- Union de strings que replica los miembros de un enum/VO existente.
+- Literales en firmas públicas (puertos, DTOs) cuando el enum ya es la fuente de verdad.
+- Crear otro enum local solo `ACTIVE`/`INACTIVE` → usar `ActiveInactiveStatus` (`aggregate-lifecycle-enum`).
+
+## Excepciones
+
+- SQL/migraciones y asserts de JSON/HTTP donde el wire es string y se compara el valor serializado.
+- Unions que **no** tienen enum hermano (conjunto ad hoc de un solo call site).
+
+## Checklist
+
+1. ¿Hay enum/VO del mismo concepto? → tipar con él.
+2. ¿Solo wire/SQL? → literal OK.
+3. ¿Tests/fixtures? → enum, no union paralela.

@@ -30,7 +30,9 @@ Clasificá:
 | Señal | Acción |
 |-------|--------|
 | Conflictos / doc / review chica / commit / push / PR template | **LIGHT** → agente `ops-light` o seguir en Composer |
-| Feature, capas, schema, pre-pr exhaustivo, decisión de negocio | **ESCALAR** → no ejecutar; decir qué comando usar (`/pre-pr`, `/kickoff`, chat normal) |
+| Feature, capas, schema, pre-pr exhaustivo, decisión de negocio | **ESCALAR** → chat normal / `/pre-pr` / `/kickoff` |
+| Crear o editar `.cursor/rules`, `.cursor/commands`, `.cursor/agents` (salvo copy trivial) | **ESCALAR** → chat normal |
+| `.env`, `.env.example`, `src/config/**`, `AppConfigService`, claves/secretos/providers de entorno | **ESCALAR** → chat normal |
 
 Si el chat padre es un modelo frontier **y** la tarea es LIGHT: primera respuesta =
 
@@ -57,3 +59,4 @@ Si el chat padre es un modelo frontier **y** la tarea es LIGHT: primera respuest
 - No force-push, no rewrite de historial, no migraciones a mano.
 - No “aprovechar” para refactor no pedido.
 - No abrir `/pre-pr` completo bajo `/light`.
+- No crear/editar rules de desarrollo ni tocar env/config bajo `/light` (aunque el usuario lo pida embebido en un commit/doc).

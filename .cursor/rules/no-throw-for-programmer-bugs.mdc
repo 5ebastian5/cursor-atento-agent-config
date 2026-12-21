@@ -1,0 +1,25 @@
+---
+description: No lanzar Error/excepciones para ramas que solo se alcanzan si un dev rompe el código
+alwaysApply: true
+---
+
+# Sin `throw` para bugs de programación
+
+Si una rama solo se alcanza cuando un dev deja un hueco en el código (estado nuevo sin cubrir, `find` que "nunca" falla), no se lanza nada: lo cubre el tipado, un caso por defecto explícito o un test.
+
+## Obligatorio
+
+- Cubrir la rama con el tipo (`switch` exhaustivo sin `default`), un valor por defecto explícito o un test que recorra todas las combinaciones.
+- `DomainException` solo para fallos que el cliente o un proveedor pueden causar (`domain-errors-one-per-cause`).
+
+## Prohibido
+
+- `throw new Error(...)` en ramas "imposibles" (`find` sin resultado, `switch` sin cubrir).
+- `!` o `as` para silenciar el `undefined` de esas ramas.
+- Clases tipo `InvariantError` para ese caso.
+
+## Checklist
+
+1. ¿Solo ocurre si un dev rompe el código? → no se lanza nada.
+2. ¿Se cubre con tipo, valor por defecto o test? → hacerlo así.
+3. ¿Lo puede causar el cliente o un proveedor? → `DomainException`.

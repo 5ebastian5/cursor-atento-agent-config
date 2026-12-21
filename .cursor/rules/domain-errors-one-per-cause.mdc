@@ -1,0 +1,29 @@
+---
+description: Una DomainException por causa que el cliente distingue; reutilizar antes de crear
+alwaysApply: true
+---
+
+# Errores de dominio: una por causa
+
+Fuente: `docs/architecture/domain-layer/exceptions.md` (un archivo por excepción) + filtro HTTP que mapea `DomainException`. El cliente distingue por status + mensaje (y el nombre de la clase en logs); no parsear mensajes para ramificar lógica.
+
+## Obligatorio
+
+- Antes de crear una excepción: `rg "extends DomainException"` y `rg` del concepto. Si una existente cubre la causa → reutilizar; si no, nombrar por qué es otra.
+- Cada causa que el usuario o el FE deben distinguir (mensaje distinto, acción distinta, status distinto) → **su propia excepción**, mensaje fijo, un archivo.
+- Un motivo que solo sirve para logs puede viajar como dato interno / log del adaptador, nunca como variante del mensaje visible.
+- Adaptador (gateway, MailSender, Storage, Firebase): si el request del usuario no se completó y el FE debe enterarse → el UC/adaptador termina en `DomainException` (p. ej. `*DeliveryException` 502, `*NotConfigured` 503). Detalle técnico del proveedor → log; mensaje fijo al cliente.
+- Status según `http-status-by-failure-class` (y 502/503 cuando el repo ya los usa para proveedor/config).
+
+## Prohibido
+
+- Una excepción con enum/union de motivos que cambia el mensaje (varias causas en una clase).
+- Mensaje armado con `switch` o plantilla según el motivo “para no crear archivos”.
+- Crear excepción nueva sin haber buscado precedente.
+- `throw new Error(...)` en un adaptador para un fallo de proveedor que aborta el UC del usuario **sin** mapear a `DomainException` en el UC (termina en 500 opaco). Reservar `Error` a bugs de programación.
+
+## Checklist
+
+1. ¿`rg` encontró una excepción equivalente?
+2. ¿El FE reacciona distinto a esta causa? Si no → ver `exception-only-if-client-reacts`.
+3. ¿Un archivo, un mensaje fijo, status correcto?

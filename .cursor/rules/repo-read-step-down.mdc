@@ -1,0 +1,41 @@
+---
+description: Lecturas complejas en repository.impl — step-down (orquesta + privados), no muro monolítico
+globs: "**/infrastructure/repositories/*.repository.impl.ts"
+alwaysApply: false
+---
+
+# Repository — lecturas con step-down
+
+Complementa `clean-functions.mdc` y `typeorm-prefer-querybuilder.mdc`. Una proyección con muchos joins/subqueries **puede** ser larga en SQL; el método público del repo **no** debe ser un muro ilegible.
+
+## Obligatorio (código nuevo o método tocado)
+
+- Método público de lectura compleja (`findPdf*`, `findDetail*`, listados con N subqueries): **orquesta** en ≤ ~15–25 líneas.
+- Detalle en privados con nombre de hecho: `load*Row` / `load*Lines` / `to*Result` / `first*Column` (subquery reutilizable).
+- Tipos de fila raw (`*HeaderRow`, `*LineRow`) al tope del archivo o junto al método — no genéricos anónimos de 30 campos inline en `getRawOne`.
+
+```typescript
+// ✅ GOOD
+async findPdfById(id: string): Promise<OrderPdfResult | null> {
+  const header = await this.loadPdfHeaderRow(id);
+  if (!header) return null;
+  return this.toPdfResult(header, await this.loadPdfLineRows(id));
+}
+```
+
+## Prohibido
+
+- Un solo `async findX` de cientos de líneas con factories de subquery + `addSelect` + mapeo + tipado inline.
+- Partir el puerto en N repos ajenos (client/branch) solo para “achicar el archivo” si el contrato es una proyección del feature dueño.
+- SQL string / vista materializada “para limpiar TypeORM” sin workaround documentado (`typeorm-prefer-querybuilder`).
+
+## Review / pre-pr
+
+- Si el diff **introduce o amplía** un muro en `*.repository.impl.ts` → `[mejorable]` (o `[bloqueante]` si es código nuevo del ticket).
+- Legado no tocado: deuda, no exigir refactor masivo.
+
+## Checklist
+
+1. ¿El público se lee sin scrollear subqueries? → OK.
+2. ¿Cada privado tiene una razón (load / map / subquery)? → OK.
+3. ¿Misma cantidad de round-trips a BD que antes? → no empeorar por “pureza”.

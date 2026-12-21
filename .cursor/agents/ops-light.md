@@ -27,6 +27,8 @@ Si aparece cualquiera de esto, **parar** y devolver al chat padre una línea:
 - Diff grande o review exhaustiva (`/pre-pr`).
 - Conflictos que exigen decisión de negocio o reescritura de flujo.
 - Autorización para force-push, rewrite de historial, o migraciones a mano.
+- Crear o editar `.cursor/rules`, `.cursor/commands`, `.cursor/agents` (salvo typo/copy de 1 línea).
+- `.env`, `.env.example`, `src/config/**`, `AppConfigService`, nuevas claves de entorno, secretos o providers de config.
 
 ## Presupuesto de trabajo
 

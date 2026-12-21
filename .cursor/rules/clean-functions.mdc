@@ -1,0 +1,27 @@
+---
+description: Funciones con una sola razón de cambio; sin flags ni comando+query mezclados
+alwaysApply: true
+---
+
+# Funciones limpias
+
+Origen: Clean Code ch.3; alinea con SRP de `no-architecture-shortcuts` y los `*Input` de los use cases.
+
+## Obligatorio
+
+- Una función = una razón de cambio; sentencias al mismo nivel de abstracción.
+- Lectura de arriba abajo (step-down): el método público orquesta; el detalle queda en privados debajo.
+- En `*.repository.impl.ts`, lecturas con muchos joins/subqueries → `repo-read-step-down.mdc` (no muro en el público).
+- Más de ~3–4 argumentos → agrupar en objeto / `*Input` (como en los puertos de use case).
+
+## Prohibido
+
+- Flag booleano que bifurca el comportamiento (`doX(true)` vs `doX(false)` → dos funciones o dos caminos explícitos).
+- Mutar estado de negocio **y** devolver un dato de negocio en la misma función (comando o query, no ambos). El manejo de errores no cuenta como “segundo trabajo”.
+- Límites mágicos de líneas/caracteres: los fija Prettier/ESLint del repo, no esta rule.
+
+## Checklist
+
+1. ¿Se explica el método sin leer el cuerpo? → OK.
+2. ¿Hay un `boolean` que elige dos comportamientos? → partir.
+3. ¿La función escribe y además arma un resultado de negocio? → separar.

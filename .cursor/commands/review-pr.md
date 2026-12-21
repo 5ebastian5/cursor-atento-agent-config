@@ -44,7 +44,10 @@ Listar `.cursor/rules/*.mdc` y contrastar **todas** las que apliquen a los archi
 | `naming` / `http-status-by-failure-class` | Naming, nombres publicados y status HTTP 400/404/409 |
 | `domain-entity-props-create` / `domain-entity-get-change-methods` / `domain-child-entity-own-file` / `domain-no-invalid-coupling` / `aggregate-lifecycle-enum` / `value-object-held-and-self-validating` | Entidades, props, VOs y desacoplamiento de dominio |
 | `typeorm-prefer-querybuilder` / `repository-returns-data-not-outcomes` / `repo-load-only-what-caller-needs` / `repo-no-nested-transaction` / `aggregate-persist-matches-domain` | Repo impl con QB/`subQuery()`, sin outcomes de negocio ni transacciones anidadas |
-| `dto-uuid-validation` / `swagger-dto-property-docs` / `uc-validated-uuid-no-trim` / `business-status-spanish-values` | Validación DTO, Swagger sin duplicar y valores de negocio |
+| `dto-uuid-validation` / `swagger-dto-property-docs` / `uc-validated-uuid-no-trim` / `business-status-spanish-values` | UUID sin versión fija; required = `@IsUUID`+`@IsNotEmpty` (no `@IsDefined`); Swagger sin duplicar y valores de negocio |
+| `repo-read-step-down` / `repo-same-table-multi-count` / `clean-functions` | Lecturas complejas en step-down; N counts misma tabla → una query; funciones sin flags ni comando+query |
+| `domain-errors-one-per-cause` / `exception-only-if-client-reacts` / `no-throw-for-programmer-bugs` / `http-status-by-failure-class` | Una excepción por causa que el cliente distingue; sin `throw` para ramas imposibles |
+| `reuse-before-create` / `match-repo-twin` / `new-abstraction-decision` / `enum-not-string-union` | Reutilizar lo existente; forma del gemelo; VO/helper justificado; enum en vez de union |
 | `request-feature-review-lessons` / `employee-auth-conventions` | Si toca request/location o auth/empleados |
 | `migrations-generated-only` / `openapi-json-not-regenerated` | Migración generada; no tocar `openapi.json` |
 | `controller-no-handler-chaining` / `mapper-only-maps` | Controller fino; mapper solo mapea (opcionales con `if (value)`, sin reglas de negocio) |

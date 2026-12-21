@@ -1,0 +1,23 @@
+---
+description: Excepción nueva solo si el cliente reacciona distinto
+alwaysApply: true
+---
+
+# Excepción solo si cambia lo que hace quien llama
+
+Complementa `domain-errors-one-per-cause`. Origen (Aravia): se eliminó una excepción que nadie distinguía en el cliente.
+
+## Obligatorio
+
+- Excepción nueva solo si el cliente o el FE deben reaccionar distinto (mensaje, acción, código HTTP).
+- Si nada cambia para quien llama → no crear excepción: `null`/`undefined`, no-op o log en el adaptador.
+
+## Prohibido
+
+- Excepciones que solo documentan un caso borde sin consumidor distinto.
+- Multiplicar `DomainException` “por simetría” cuando el flujo ya se cubre con una existente o con silencio intencional.
+
+## Checklist
+
+1. ¿Quién ramifica por esta falla (FE, otro UC, ops)?
+2. ¿Sin esta clase el comportamiento observable es el mismo? → no crear.
