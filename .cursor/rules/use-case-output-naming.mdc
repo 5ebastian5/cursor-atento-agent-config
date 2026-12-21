@@ -1,7 +1,7 @@
 ---
 description: Salida de use case se nombra *Output; un Output por UC (sin acoplar a create)
-globs: '**/domain/use-cases/**/*.ts'
-alwaysApply: true
+globs: '**/domain/use-cases/**/*.ts,**/application/use-cases/**/*.ts'
+alwaysApply: false
 ---
 
 # Use case — tipo de salida `*Output`

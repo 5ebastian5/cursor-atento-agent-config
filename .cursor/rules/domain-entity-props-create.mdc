@@ -1,7 +1,7 @@
 ---
 description: Un solo *Props; create Omite solo lo que el dominio defaulta (sin re-pedir)
 globs: '**/domain/entities/**/*.domain.ts'
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Domain entity — `*Props` y factory `create`

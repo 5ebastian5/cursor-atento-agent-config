@@ -1,6 +1,7 @@
 ---
 description: Funciones con una sola razón de cambio; sin flags ni comando+query mezclados
-alwaysApply: true
+globs: 'src/**/*.ts'
+alwaysApply: false
 ---
 
 # Funciones limpias

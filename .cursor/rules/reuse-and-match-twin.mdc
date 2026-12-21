@@ -1,0 +1,34 @@
+---
+description: Antes de crear o editar, buscar qué existe para reutilizar y copiar la forma del gemelo del repo
+alwaysApply: true
+---
+
+# Reutilizar y alinear con el gemelo
+
+Complementa `naming` (un nombre por concepto) y `new-abstraction-decision` (¿debe existir VO/helper?). Referencia de feature: `employee-feature` y `docs/architecture/`.
+
+## 1. Reutilizar antes de crear (concepto o valor)
+
+- Antes de pieza nueva (env, URL, excepción, cliente/SDK, constante, path, tipo, almacén): `rg` del concepto y de hermanas (mismo proveedor, mismo error, misma clave de config).
+- Si una existente en `src/`, `shared/` o config cubre el caso con path fijo, composición o export → reutilizar; no inventar otra clave “por feature”.
+- Si el destino o la causa debe poder divergir → justificar en el PR por qué no basta lo existente.
+- Prohibido duplicar origen, host, secreto o contrato que ya inyecta `AppConfigService` / `shared/` / otro feature, o crear sin haber buscado.
+
+## 2. Alinear con el gemelo (forma del archivo)
+
+Gemelo = archivo existente con el mismo rol (misma carpeta y sufijo: puerto, use case, mapper, excepción, gateway, repository impl).
+
+- Antes de crear o editar: abrir 1–2 gemelos y copiar su forma:
+  - **Control de flujo**: mismo idioma de errores del gemelo (`try/catch` en UCs que ya lo usan; no mezclar estilos en una función).
+  - **JSDoc / comentarios**: mismo criterio que `comments-and-jsdoc` (contrato en puerto; sin relleno en impl).
+  - **Vocabulario de capa**: en `domain/` y `application/` no nombrar Nest, TypeORM, status HTTP ni controller (salvo lo que ya permita una rule del repo).
+  - **Tests**: si el gemelo tiene `test/unit/*` propio del UC/pieza, el archivo nuevo también.
+  - **Lógica sin precedente** (reintento, caché, timeout, fallback): solo con causa en la tarea, doc o PR; si no, preguntar.
+- Si la diferencia con el gemelo es a propósito, la razón va en el PR, no en un comentario de código.
+- Prohibido escribir un archivo sin haber abierto su gemelo o introducir un patrón inédito sin acuerdo/doc.
+
+## Checklist
+
+1. ¿Existe ya con otro nombre (`rg`) y basta con reutilizarlo o componerlo?
+2. ¿Abrí 1–2 gemelos del mismo rol y coinciden control de flujo, JSDoc y tests?
+3. ¿Si me desvío o creo otra clave/pieza, queda justificado en el PR (y si es VO/helper, pasó por `new-abstraction-decision`)?

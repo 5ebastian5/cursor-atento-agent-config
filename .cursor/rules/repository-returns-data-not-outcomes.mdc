@@ -1,6 +1,7 @@
 ---
 description: Puerto de repository devuelve datos/proyecciones, no clasificaciones de negocio ni throws de dominio
-alwaysApply: true
+globs: '**/repositories/**/*.ts,**/application/helpers/**/*.ts'
+alwaysApply: false
 ---
 
 # Repository — datos, no outcomes de validación

@@ -1,7 +1,7 @@
 ---
 description: Domain sin acoplarse a application ni a outcomes de orquestación
 globs: '**/domain/**/*.ts'
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Domain — sin acoplamiento inválido (Clean Architecture)

@@ -1,6 +1,7 @@
 ---
 description: No duplicar un enum con union de strings; tipar con el VO/enum existente
-alwaysApply: true
+globs: 'src/**/*.ts,test/**/*.ts'
+alwaysApply: false
 ---
 
 # Enum existente, no union de strings

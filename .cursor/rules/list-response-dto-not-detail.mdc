@@ -1,6 +1,7 @@
 ---
 description: Listados HTTP — ResponseDto de listado; no ensuciar el DTO de detalle
-alwaysApply: true
+globs: '**/repositories/response/**/*.ts,**/use-cases/**/*.ts,**/application/dtos/**/*.ts,**/application/mappers/**/*.ts'
+alwaysApply: false
 ---
 
 # Listados — contrato HTTP propio (no el DTO de detalle)

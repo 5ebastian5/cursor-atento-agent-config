@@ -1,0 +1,37 @@
+---
+description: Excepciones de dominio — cuándo crear, una por causa y sin throw para bugs de programación
+globs: '**/domain/**/*.ts,**/application/use-cases/**/*.ts,**/infrastructure/helisa/**/*.ts,**/shared/infrastructure/**/*.ts'
+alwaysApply: false
+---
+
+# Excepciones de dominio
+
+Fuente: `docs/architecture/domain-layer/exceptions.md` + filtro HTTP que mapea `DomainException`. El cliente distingue por status + mensaje (y el nombre de la clase en logs); no parsear mensajes para ramificar lógica.
+
+## 1. ¿Debe existir la excepción?
+
+- Excepción nueva **solo** si el cliente o el FE deben reaccionar distinto (mensaje, acción, código HTTP).
+- Si nada cambia para quien llama → no crear excepción: `null`/`undefined`, no-op o log en el adaptador.
+- Prohibido multiplicar `DomainException` “por simetría” o para documentar un caso borde sin consumidor distinto.
+
+## 2. Una por causa
+
+- Antes de crear: `rg "extends DomainException"` y `rg` del concepto. Si una existente cubre la causa → reutilizar; si no, nombrar por qué es otra.
+- Cada causa distinguible por el cliente → **su propia excepción**, mensaje fijo, un archivo.
+- Un motivo que solo sirve para logs viaja como dato interno / log del adaptador, nunca como variante del mensaje visible.
+- Adaptador (gateway, MailSender, Storage, Firebase, Helisa): si el request del usuario no se completó y el FE debe enterarse → termina en `DomainException` (p. ej. `*DeliveryException` 502, `*NotConfigured` 503). Detalle técnico del proveedor → log; mensaje fijo al cliente.
+- Status según `http-status-by-failure-class` (y 502/503 cuando el repo ya los usa para proveedor/config).
+- Prohibido: enum/union de motivos o `switch`/plantilla que cambie el mensaje en una misma clase; `throw new Error(...)` crudo en un adaptador para un fallo de proveedor que aborta el UC (termina en 500 opaco).
+
+## 3. Sin `throw` para bugs de programación
+
+Si una rama solo se alcanza cuando un dev deja un hueco en el código (estado nuevo sin cubrir, `find` que "nunca" falla), no se lanza nada:
+
+- Cubrir con el tipo (`switch` exhaustivo sin `default`), un valor por defecto explícito o un test que recorra todas las combinaciones.
+- Prohibido: `throw new Error(...)` en ramas "imposibles", `!` o `as` para silenciar `undefined` de esas ramas, o clases tipo `InvariantError`.
+
+## Checklist
+
+1. ¿Quién ramifica por esta falla (FE, otro UC, ops)? Si nadie → no crear excepción.
+2. ¿`rg` encontró una equivalente? → reutilizar; si es causa nueva → un archivo, mensaje fijo, status correcto.
+3. ¿Solo ocurre si un dev rompe el código? → cubrir con tipo/default/test, sin `throw`.

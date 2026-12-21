@@ -1,7 +1,7 @@
 ---
 description: Catálogos read-only — shape en Output/ResponseDto, no en el puerto del repo
 globs: '**/domain/repositories/**/*.ts,**/domain/use-cases/**/*.ts,**/application/dtos/**/*response*.ts,**/application/mappers/**/*.ts'
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Catálogos de solo lectura — contrato en responses/output

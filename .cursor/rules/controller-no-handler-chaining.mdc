@@ -1,6 +1,7 @@
 ---
 description: Controllers — cada endpoint delega al UC; no encadenar handlers
-alwaysApply: true
+globs: '**/controllers/**/*.ts'
+alwaysApply: false
 ---
 
 # Controller — sin encadenar handlers

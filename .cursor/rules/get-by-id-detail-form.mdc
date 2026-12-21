@@ -1,6 +1,7 @@
 ---
 description: GET by id para precarga de formulario — patrón cliente/sucursal (PR 183)
-alwaysApply: true
+globs: '**/repositories/response/**/*.ts,**/use-cases/*by-id*.ts,**/dtos/*by-id*.ts,**/mappers/*detail*.ts,**/controllers/**/*.ts'
+alwaysApply: false
 ---
 
 # GET by id (detalle de formulario)

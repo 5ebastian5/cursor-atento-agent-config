@@ -1,6 +1,7 @@
 ---
 description: Comentarios y JSDoc — contrato en el puerto, sin relleno en impl
-alwaysApply: true
+globs: 'src/**/*.ts'
+alwaysApply: false
 ---
 
 # Comentarios y JSDoc
