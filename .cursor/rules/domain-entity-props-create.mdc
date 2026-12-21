@@ -1,7 +1,7 @@
 ---
 description: Un solo *Props; create Omite solo lo que el dominio defaulta (sin re-pedir)
 globs: '**/domain/entities/**/*.domain.ts'
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Domain entity — `*Props` y factory `create`
@@ -9,6 +9,7 @@ alwaysApply: true
 ## Obligatorio
 
 - **Una** interface `XxxProps` por entidad (estado completo para `reconstitute`).
+- `XxxProps` usa los tipos de dominio (incluidos sus VOs); la traducción desde columnas planas de BD vive en `toDomain` del repositorio, no en `reconstitute`.
 - `id` **no** va en `*Props` de entrada al `create`: lo genera el dominio (`randomUUID()`), como `Request` / `Deal` / `Client`.
 - `static create`: tipar con `Omit<XxxProps, …>` **solo** de campos que el dominio **fija o defaulta** (no los pide el caller, o los pide opcionales).
   - Ciclo de vida: `'state'` / `'status'` (patrón `Request` / `ServiceType`).
@@ -43,6 +44,7 @@ Omit<OrderProps, 'lines' | 'invoiceNumber'> & { lines: OrderLine[]; … }
 - `Omit`/`Pick` de un campo y **re-declararlo idéntico** en la intersección (no aporta; confunde).
 - Meter `id` en el input de `create` cuando el dominio lo genera.
 - Inventar `XxxCreateProps` paralelo al `*Props`.
+- Segunda interface paralela (`XxxState`, `XxxInternalState`) para mantener `XxxProps` con columnas planas y convertirlo a VOs dentro de `reconstitute`.
 
 ## Update (métodos de negocio)
 

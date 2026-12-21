@@ -1,7 +1,7 @@
 ---
 description: Enum status/state — ActiveInactiveStatus shared o enum propio si hay más estados
 globs: '**/domain/value-objects/**/*.ts,**/domain/entities/**/*.ts'
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Enum de ciclo de vida

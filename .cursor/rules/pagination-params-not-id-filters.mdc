@@ -1,6 +1,7 @@
 ---
 description: Paginación aparte de filtros; UC como GetProducts; sin Input extends Pagination
-alwaysApply: true
+globs: '**/repositories/**/*.ts,**/use-cases/**/*.ts,**/application/dtos/**/*.ts,**/controllers/**/*.ts'
+alwaysApply: false
 ---
 
 # Paginación — repo, UC y HTTP

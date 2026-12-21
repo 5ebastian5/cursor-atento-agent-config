@@ -1,6 +1,7 @@
 ---
 description: Convenciones request/solicitudes — evitar repetir review PR 193
-alwaysApply: true
+globs: 'src/feature/request-feature/**/*.ts,src/feature/location-feature/**/*.ts'
+alwaysApply: false
 ---
 
 # Request feature — lecciones de review (193)

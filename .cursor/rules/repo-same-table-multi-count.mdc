@@ -1,0 +1,25 @@
+---
+description: Varios COUNT/KPI sobre la misma tabla → una query con agregación condicional
+globs: "**/*.repository.impl.ts"
+alwaysApply: false
+---
+
+# Repo — mismos counts, una query
+
+Cuando un método de lectura arma varios totales (dashboard / summary) sobre la **misma** tabla o el mismo set filtrado, preferir **un** round-trip con agregación condicional.
+
+## Obligatorio
+
+- N KPIs (`COUNT` con predicados distintos) + mismos filtros base (`seller_id`, rango, …) → **1** SQL con `COUNT(*) FILTER (WHERE …)` o `SUM(CASE WHEN …)`.
+- El puerto (`findSummary`, etc.) puede seguir devolviendo el shape de hechos; solo cambia la impl.
+
+## Prohibido
+
+- N `createQueryBuilder` + `getCount()` (aunque vayan en `Promise.all`) contra la misma entidad “porque es paralelo”.
+- `Promise.all` de counts no sustituye un agregado único: sigue siendo N viajes a BD.
+
+## Checklist
+
+1. ¿Misma tabla / mismos filtros base + varios totales? → un `select` con varios agregados.
+2. ¿Tablas distintas o contratos independientes? → queries separadas OK (con o sin `Promise.all`).
+3. ¿Solo lectura de hechos? → el UC no orquesta N counts si el repo puede devolver el summary de una vez.

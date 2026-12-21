@@ -1,6 +1,7 @@
 ---
 description: En repository.impl preferir find/createQueryBuilder; SQL crudo solo con justificación
-alwaysApply: true
+globs: '**/*.repository.impl.ts'
+alwaysApply: false
 ---
 
 # TypeORM — QueryBuilder / find, no SQL a mano

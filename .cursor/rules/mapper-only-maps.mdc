@@ -1,6 +1,7 @@
 ---
 description: Mappers solo transforman dominio/proyección → ResponseDto; opcionales con if (value); reglas de negocio y diffs fuera del mapper
-alwaysApply: true
+globs: '**/application/mappers/**/*.ts,**/application/use-cases/**/*.ts'
+alwaysApply: false
 ---
 
 # Mapper — solo mapea

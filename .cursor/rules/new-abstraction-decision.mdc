@@ -18,6 +18,16 @@ Un VO o helper nuevo es la **última** opción. Antes de proponerlo hay que demo
 6. **¿Entrypoint HTTP?** → Use case Nest; nunca UC→UC.
 7. **VO** solo si el mismo valor + regla lo usan **≥2 agregados hoy** con el mismo significado, o tiene comportamiento propio más allá de envolver campos.
 
+### Sacar un método también es pieza nueva
+
+Mover un método fuera de su clase (por SRP, «no usa `this`», «otra razón de cambio») **crea** una pieza: recorrer los pasos 1–7 antes de elegir destino. Default con 1–2 callers → privado del UC que lo usa.
+
+### Qué NO es un VO (aunque viva en `value-objects/`)
+
+- Clase con **solo métodos `static`** y sin instancias (`XxxPolicy.of(...)`, `XxxRules.for(...)`): es una función disfrazada.
+- Clase sin estado propio (sin campos `readonly` que represente un valor) o sin `create` + constructor privado (`value-objects.md`).
+- Si no guarda un valor → no es VO; aplicar el paso 5 (privado en UC / helper).
+
 ### Al recomendar
 
 - Mostrar la evidencia de los pasos (archivos/símbolos), no solo la conclusión.
@@ -47,3 +57,5 @@ Un VO o helper nuevo es la **última** opción. Antes de proponerlo hay que demo
 3. ¿La recomendación nombra la alternativa descartada?
 4. ¿Estoy puliendo una pieza cuya existencia nunca cuestioné? → volver al paso 1.
 5. Si es helper: ¿recibe el puerto por parámetro con `import type`?
+6. ¿Estoy sacando un método de una clase? → es pieza nueva: pasos 1–7 antes de crear archivo.
+7. ¿La clase «VO» solo tiene `static` / no guarda un valor? → no es VO.

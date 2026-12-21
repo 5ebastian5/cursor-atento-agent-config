@@ -1,6 +1,7 @@
 ---
 description: Elegir el status HTTP / DomainException según la clase de fallo, no por default
-alwaysApply: true
+globs: '**/exceptions/**/*.ts,**/controllers/**/*.ts'
+alwaysApply: false
 ---
 
 # Status HTTP — semántica, no costumbre

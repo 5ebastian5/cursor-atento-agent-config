@@ -1,31 +1,39 @@
 # Doc del cambio
 
-Genera documentación del cambio **ya desarrollado** (diff de la rama vs base). Propuesta primero; no escribe archivos de `docs/` sin OK.
+Genera documentación del cambio **ya desarrollado** (diff de la rama vs base), lista para pegar en Notion. Propuesta primero; no escribe archivos de `docs/` sin OK.
 
 ## Input
 
 - Diff actual (el agente lo obtiene vs `origin/develop` / `develop`, o base que indiques).
-- Opcional: texto de tarea / endpoints esperados.
+- Opcional: texto de tarea / **Objetivo Backend** ya redactado / endpoints esperados.
+- Opcional: varias PRs o commits a unificar en un solo doc.
 - Opcional: destino — solo chat (default) | archivo bajo `docs/` | texto para pegar en Notion.
 
 ## Estructura de salida (fija)
 
-1. **Historia de usuario** — lenguaje de negocio, sin términos técnicos: «Como <rol> quiero <capacidad> para <beneficio>». Si la tarea ya la trae, reutilizarla; si no, redactarla desde el comportamiento del diff.
-2. **Criterios de aceptación** — lista verificable en lenguaje de negocio (Dado / Cuando / Entonces o viñetas «Se puede… / No se permite…»). Incluir casos de error que el usuario percibe. Sin nombres de clases, archivos ni códigos internos (el código HTTP solo si ayuda a QA).
-3. **Qué y por qué** — 1–2 frases en lenguaje de producto/negocio: qué habilita el cambio y para qué. **Sin** capas, endpoints, tablas ni nombres de código.
-4. **Dónde** — tabla corta archivo → cambio de comportamiento (qué ve el usuario o el consumidor). Sin narrativa de capas ni “cómo se implementó”.
-5. **Contrato** — solo si hay API nueva o cambiada: ruta, permiso, body/respuesta en nombres de negocio (obligatorio / opcional). Sin explicación de arquitectura.
-6. **Decisiones técnicas** — **única** sección con jerga de ingeniería (capas, patrones, excepciones, naming, qué se rechazó y por qué). Bullets cortos inferidos del diff. Si no hubo decisión nueva, omitir.
-7. **Migración / BD** — solo si hay migración en el diff: qué columna/tabla, nullable, riesgo de deploy. Sin tutorial de TypeORM.
-8. **Pendiente / integración futura** — si el diff deja huecos explícitos de la tarea (p. ej. plantillas, firma externa, consecutivos): bloque fácil de encontrar, con título fijo `### Pendiente (integrar después)` y bullets «qué falta» + «dónde enganchar cuando exista» (endpoint / respuesta / campo de catálogo). Si no hay pendientes, omitir.
-9. **Cómo verificar** — smoke manual breve en lenguaje de negocio + nombres de specs del alcance (sin pegar asserts).
+Usar estos títulos (Notion):
+
+1. **`Objetivo Backend`** — qué debía/debe cubrir el backend para la solicitud (bullets de negocio + capacidad). Si la tarea ya trae este bloque, reutilizarlo y **acotar** qué parte cubre este diff. Sin jerga de capas.
+2. **`Descripción Funcional`** — comportamiento entregado en lenguaje de negocio/QA:
+   - Historia breve («Como… quiero… para…») si aporta.
+   - Criterios verificables (Dado/Cuando/Entonces o «Se puede… / No se permite…»), incluidos errores percibibles.
+   - Sin nombres de clases/archivos; HTTP solo si ayuda a QA.
+3. **`Desarrollo Técnico Realizado`** — qué se construyó de forma concreta (APIs, permisos, persistencia, jobs, integraciones) en nombres de producto/contrato. Bullets o tabla corta. **Sin** narrativa de Clean Architecture.
+   - Si el usuario pide **índice por PR** (varias PRs): cada ítem o subbloque indica a qué PR pertenece (número + título corto).
+4. **`Decisiones técnicas`** — **única** sección con jerga de ingeniería (capas, patrones, excepciones, naming, qué se rechazó y por qué). Bullets cortos inferidos del diff. Si no hubo decisión nueva, omitir o poner «Ninguna decisión nueva».
+
+Opcionales (solo si aplican; al final):
+
+5. **Migración / BD** — tablas/columnas, nullable, riesgo de deploy.
+6. **Pendiente (integrar después)** — huecos explícitos de la tarea aún no hechos + dónde enganchar.
+7. **Cómo verificar** — smoke manual breve + nombres de specs del alcance.
 
 ## Reglas de tono
 
-- Secciones **1–5, 7–9**: negocio / QA. Si una frase suena a review de código → moverla a **Decisiones técnicas** o borrarla.
-- **No re-documentar** lo que el sistema ya hacía antes del diff (mismo permiso, misma visibilidad, mismo flujo hermano). Solo lo que este cambio agrega o cambia.
-- No inventar comportamiento que no esté en el diff ni “completar” la historia con lo no desarrollado.
-- Español, breve. Sin Notion/tickets/handoff/pasos de implementación en el cuerpo.
+- Secciones **Objetivo / Descripción funcional / Desarrollo técnico realizado**: negocio, QA y contrato. Si suena a review de código → **Decisiones técnicas** o borrar.
+- **No re-documentar** lo que el sistema ya hacía antes del diff. Solo lo que este cambio agrega o cambia (salvo que el usuario pida unificar varias PRs en un relato).
+- No inventar comportamiento que no esté en el diff; si el usuario pide incluir un delta **acordado pero aún no mergeado**, marcarlo explícitamente como «incluido en el doc por acuerdo / pendiente de merge».
+- Español, breve. Sin Notion/tickets/handoff/pasos de implementación en el cuerpo (sí se pueden citar URLs de PR si el usuario lo pide).
 - **Sin referencias locales**: no citar `.cursor/`, rules, BD local, stashes ni ramas.
 - En **Decisiones técnicas**, inferir del código — no del chat.
 - Si el cambio fija una convención nueva → propuesta de rule aparte (`review-lesson-to-rule`), fuera del doc.

@@ -1,6 +1,7 @@
 ---
 description: Use cases que escriben en 2 o más repositorios lo hacen dentro del UnitOfWork del feature (una transacción)
-alwaysApply: true
+globs: '**/application/use-cases/**/*.ts,**/repositories/*unit-of-work*.ts'
+alwaysApply: false
 ---
 
 # Escrituras múltiples — `*UnitOfWork` obligatorio

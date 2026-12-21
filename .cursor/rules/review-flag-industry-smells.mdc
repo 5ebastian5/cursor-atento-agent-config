@@ -27,6 +27,7 @@ En `/pre-pr`, review de PR o diff vs develop: **buscar y reportar** estos olores
 | **Controller con muchos `if`/`for`/`switch`** | Heurística: revisar *qué* deciden (¿negocio u orquestación?). No es corrección automática por conteo; reportar `[mejorable]` o `[bloqueante]` según el contenido. |
 | **Controller inyecta `*Service` Nest** (clase application/infra genérica) en vez de `*UseCase` | Hábito CRUD Nest; aquí el entrypoint HTTP es el UC. Distinto de `application/helpers/` excepcional llamado **desde** UCs. |
 | **Domain events / `Result` tipado en vez de `DomainException`** | Patrones de industria válidos en otros codebases; **no** exigirlos aquí. Si el diff los introduce o debate excepciones vs Result/events → mirar el caso y alinear a lo que ya hace el repo (filtro HTTP + excepciones), sin imponer moda. |
+| **Repo read monolítico** (`find*` / `findDetail*` / `findPdf*` con muro de joins+subqueries+map en un solo método) | Ilegible y difícil de review; ver `repo-read-step-down.mdc` + `clean-functions`. Diff que lo introduce/amplía → `[mejorable]` (código nuevo del ticket → casi `[bloqueante]`). |
 
 ## Cómo reportar
 
@@ -53,6 +54,7 @@ En `/pre-pr`, review de PR o diff vs develop: **buscar y reportar** estos olores
 10. ¿Controller con muchos branches: son de negocio?
 11. ¿Controller inyecta `*Service` en lugar de `*UseCase`?
 12. ¿El diff mete domain events / Result donde el repo usa excepciones?
+13. ¿`*.repository.impl` con find* muro (sin step-down)? → `repo-read-step-down`
 
 ## Fuera de esta rule (no ampliar solo)
 

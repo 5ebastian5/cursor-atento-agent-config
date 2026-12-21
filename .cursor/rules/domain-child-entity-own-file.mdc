@@ -1,7 +1,7 @@
 ---
 description: Hijo con id/tabla propia = clase de dominio en su propio *.domain.ts; un solo export interface por archivo
 globs: '**/domain/entities/**/*.domain.ts'
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Domain — entidades hijas en su propio archivo
